@@ -1,0 +1,88 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <Authors>Chloe</Authors>
+    <Product>Bunny!</Product>
+    <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\bunny-error.gif" />
+    <None Remove="Resources\bunny-icon.png" />
+    <None Remove="Resources\calendar.png" />
+    <None Remove="Resources\cancel.png" />
+    <None Remove="Resources\cinnamoroll-sitting.png" />
+    <None Remove="Resources\cinnamoroll-sleeping.png" />
+    <None Remove="Resources\cinnamoroll-umbrella.png" />
+    <None Remove="Resources\error.png" />
+    <None Remove="Resources\info.png" />
+    <None Remove="Resources\link-icon.png" />
+    <None Remove="Resources\loading-media-library.png" />
+    <None Remove="Resources\loading-spinner.gif" />
+    <None Remove="Resources\my-melody.png" />
+    <None Remove="Resources\publish-icon.png" />
+    <None Remove="Resources\reload.png" />
+    <None Remove="Resources\status-cancel.gif" />
+    <None Remove="Resources\status-completed.gif" />
+    <None Remove="Resources\status-download.gif" />
+    <None Remove="Resources\status-failed.gif" />
+    <None Remove="Resources\status-notstarted.gif" />
+    <None Remove="Resources\status-upload.gif" />
+    <None Remove="Resources\unpublish-icon.png" />
+    <None Remove="Resources\update-icon.png" />
+    <None Remove="Resources\warning.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="bunny-icon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ByteSize" Version="2.1.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="WPF-UI" Version="3.0.5" />
+    <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\bunny-error.gif" />
+    <Resource Include="Resources\bunny-icon.png" />
+    <Resource Include="Resources\calendar.png" />
+    <Resource Include="Resources\cancel.png" />
+    <Resource Include="Resources\cinnamoroll-sitting.png" />
+    <Resource Include="Resources\cinnamoroll-sleeping.png" />
+    <Resource Include="Resources\cinnamoroll-umbrella.png" />
+    <Resource Include="Resources\error.png" />
+    <Resource Include="Resources\info.png" />
+    <Resource Include="Resources\link-icon.png" />
+    <Resource Include="Resources\loading-media-library.png" />
+    <Resource Include="Resources\loading-spinner.gif" />
+    <Resource Include="Resources\my-melody.png" />
+    <Resource Include="Resources\publish-icon.png" />
+    <Resource Include="Resources\reload.png" />
+    <Resource Include="Resources\status-cancel.gif" />
+    <Resource Include="Resources\status-completed.gif" />
+    <Resource Include="Resources\status-download.gif" />
+    <Resource Include="Resources\status-failed.gif" />
+    <Resource Include="Resources\status-notstarted.gif" />
+    <Resource Include="Resources\status-upload.gif" />
+    <Resource Include="Resources\unpublish-icon.png" />
+    <Resource Include="Resources\update-icon.png" />
+    <Resource Include="Resources\warning.png" />
+  </ItemGroup>
+
+</Project>

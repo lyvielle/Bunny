@@ -1,0 +1,56 @@
+﻿using BunnySrv.Models;
+using BunnySrv.Utility;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Cryptography;
+
+namespace BunnySrv.Controllers {
+    [ApiController]
+    [Route("api/[controller]")]
+    public class DownloadController(ILogger<DownloadController> logger) : ControllerBase {
+        private readonly ILogger<DownloadController> _Logger = logger;
+
+        [HttpGet]
+        public async Task<ActionResult> Get([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "File-Name")] string fileName) {
+            try {
+                if(authToken != Constants.UserKey) {
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                }
+
+                using MediaFileResolver mediaResolver = new();
+                string filePath = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(fileName));
+
+                if(!System.IO.File.Exists(filePath)) {
+                    return BadRequest();
+                }
+
+                BunnyConfig config = BunnyConfig.Load();
+                BunnyFile? file = config.GetFile(fileName);
+
+                using FileStream baseReadStream = System.IO.File.OpenRead(filePath);
+
+                using Aes aes = Aes.Create();
+                aes.Key = Constants.FileKey;
+                aes.IV = Constants.FileIV;
+
+                using ICryptoTransform decryptor = aes.CreateDecryptor();
+                using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
+
+                Response.StatusCode = StatusCodes.Status200OK;
+                Response.ContentType = "application/octet-stream";
+                Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={fileName}");
+                if(file != null) {
+                    Response.Headers.TryAdd("File-Size", file.FileSize.ToString());
+                    Response.Headers.TryAdd("File-Name", file.FileName);
+                }
+
+                await readStream.CopyToAsync(Response.Body);
+                await Response.CompleteAsync();
+
+                return new EmptyResult();
+            } catch(Exception ex) {
+                _Logger.LogError(ex, "Unable to download file");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+    }
+}

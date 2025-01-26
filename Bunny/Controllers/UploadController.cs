@@ -1,0 +1,107 @@
+using BunnySrv.Models;
+using BunnySrv.Utility;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Net.Http.Headers;
+using System.Security.Cryptography;
+
+namespace BunnySrv.Controllers {
+    [ApiController]
+    [Route("api/[controller]")]
+    public class UploadController(ILogger<UploadController> logger) : ControllerBase {
+        private readonly ILogger<UploadController> _Logger = logger;
+
+        [HttpPost]
+        [DisableFormValueModelBinding]
+        [RequestSizeLimit(214_748_364_800)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 214_748_364_800, ValueLengthLimit = int.MaxValue)]
+        public async Task<IActionResult> Post([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "File-Size")] string fileSizeStr) {
+            string tmpPath = string.Empty;
+            string mediaPath = string.Empty;
+
+            try {
+                if(!MultipartRequestHelper.IsMultipartContentType(Request.ContentType)) {
+                    return BadRequest(new { Reason = "Not a multipart request" });
+                }
+
+                string boundary = MultipartRequestHelper.GetBoundary(MediaTypeHeaderValue.Parse(Request.ContentType));
+                MultipartReader reader = new(boundary, Request.Body);
+
+                MultipartSection? section = await reader.ReadNextSectionAsync();
+                if(section == null) {
+                    return BadRequest(new { Reason = "No sections in multipart defined" });
+                }
+
+                if(!ContentDispositionHeaderValue.TryParse(section.ContentDisposition, out ContentDispositionHeaderValue? contentDisposition)) {
+                    return BadRequest(new { Reason = "No content disposition in multipart defined" });
+                }
+
+                string? fileName = contentDisposition.FileNameStar.ToString();
+                if(string.IsNullOrEmpty(fileName)) {
+                    fileName = contentDisposition.FileName.ToString();
+                }
+
+                if(string.IsNullOrEmpty(fileName)) {
+                    return BadRequest(new { Reason = "No filename defined in multipart section" });
+                }
+
+                if(!long.TryParse(fileSizeStr, out long fileSize)) {
+                    return BadRequest(new { Reason = "Cannot parse File-Size header value" });
+                }
+
+                if(authToken != Constants.UserKey) {
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                }
+
+                MediaFileResolver.EnsurePathExists(Constants.TmpBasePath);
+
+                using MediaFileResolver mediaResolver = new();
+                string encryptedName = mediaResolver.GetEncryptedFileName(fileName);
+
+                tmpPath = Path.Combine(Constants.TmpBasePath, encryptedName);
+                mediaPath = Path.Combine(Constants.MediaBasePath, encryptedName);
+
+                if(System.IO.File.Exists(mediaPath)) {
+                    return BadRequest(new { Reason = "A file with the same name is already uploaded!" });
+                }
+
+                using FileStream baseWriteStream = System.IO.File.Create(tmpPath);
+
+                using Aes aes = Aes.Create();
+                aes.Key = Constants.FileKey;
+                aes.IV = Constants.FileIV;
+
+                using ICryptoTransform encryptor = aes.CreateEncryptor();
+                using CryptoStream writeStream = new(baseWriteStream, encryptor, CryptoStreamMode.Write);
+
+                await section.Body.CopyToAsync(writeStream);
+                writeStream.Clear();
+
+                System.IO.File.Move(tmpPath, mediaPath);
+                
+                BunnyConfig config = BunnyConfig.Load();
+                config.DeleteFile(fileName); // Make sure file is not in config (legacy cfg data)
+                config.AddFile(new BunnyFile() {
+                    FileName = fileName,
+                    FileSize = fileSize,
+                    UploadTime = DateTime.Now
+                });
+                config.Save();
+
+                return Ok();
+            } catch(Exception ex) {
+                _Logger.LogError(ex, "Unable to upload file");
+
+                if(System.IO.File.Exists(tmpPath)) {
+                    System.IO.File.Delete(tmpPath);
+                }
+
+                if(System.IO.File.Exists(mediaPath)) {
+                    System.IO.File.Delete(mediaPath);
+                }
+
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+    }
+}

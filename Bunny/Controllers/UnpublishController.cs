@@ -1,0 +1,29 @@
+﻿using BunnySrv.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BunnySrv.Controllers {
+    [ApiController]
+    [Route("api/[controller]")]
+    public class UnpublishController(ILogger<UnpublishController> logger) : ControllerBase {
+        private readonly ILogger<UnpublishController> _Logger = logger;
+
+        [HttpGet]
+        public ActionResult Get([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "File-Name")] string fileName) {
+            try {
+                if(authToken != Constants.UserKey) {
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                }
+
+                BunnyConfig config = BunnyConfig.Load();
+                if(config.DeleteAccessDescriptor(fileName)) {
+                    config.Save();
+                }
+
+                return Ok();
+            } catch(Exception ex) {
+                _Logger.LogError(ex, "Unable to unpublish file");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+    }
+}

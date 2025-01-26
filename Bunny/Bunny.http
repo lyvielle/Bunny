@@ -1,0 +1,7 @@
+@Bunny_HostAddress = http://localhost:5055
+
+GET {{Bunny_HostAddress}}/api/ping
+Auth-Token: CCA483C4-B870-4B73-BACB-A457277531CB
+Accept: application/json
+
+###

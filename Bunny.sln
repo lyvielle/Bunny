@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35208.52
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BunnySrv", "Bunny\BunnySrv.csproj", "{CE5D38E5-504F-4E1E-BBBC-DD52276D106E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Bunny", "Bunny.Client\Bunny.csproj", "{81B2041C-684B-4EAC-AC2A-F9BCE0760DCD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CE5D38E5-504F-4E1E-BBBC-DD52276D106E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CE5D38E5-504F-4E1E-BBBC-DD52276D106E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CE5D38E5-504F-4E1E-BBBC-DD52276D106E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CE5D38E5-504F-4E1E-BBBC-DD52276D106E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{81B2041C-684B-4EAC-AC2A-F9BCE0760DCD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81B2041C-684B-4EAC-AC2A-F9BCE0760DCD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81B2041C-684B-4EAC-AC2A-F9BCE0760DCD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81B2041C-684B-4EAC-AC2A-F9BCE0760DCD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3470F279-D119-4D54-ABF1-6EB145B4DE17}
+	EndGlobalSection
+EndGlobal

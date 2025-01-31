@@ -1,0 +1,163 @@
+﻿@page
+@model BunnySrv.Pages.IndexModel
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BunnySRV API Server</title>
+    
+    <meta name="title" content="@Model.Domain - BunnySRV API Server" />
+    <meta name="description" content="An exlusive bunny-themed file-sharing service." />
+    <meta name="theme-color" content="#f2dafa">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://@Model.Domain/" />
+    <meta property="og:title" content="@Model.Domain - BunnySRV API Server" />
+    <meta property="og:description" content="An exlusive bunny-themed file-sharing service." />
+    <meta property="og:image" content="/images/bunny-banner-slim.jpg" />
+
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://@Model.Domain/" />
+    <meta property="twitter:title" content="@Model.Domain - BunnySRV API Server" />
+    <meta property="twitter:description" content="An exlusive bunny-themed file-sharing service." />
+    <meta property="twitter:image" content="/images/bunny-banner-slim.jpg" />
+    <meta property="og:url" content="https://@Model.Domain/">
+
+    <style>
+        :root {
+            --primary: #2a2a2a;
+            --secondary: #3d3d3d;
+            --accent: #7b5eeb;
+            --text: #f0f0f0;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: radial-gradient(var(--secondary) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            margin: auto;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin: 0;
+            background: linear-gradient(45deg, var(--accent), #9d8af3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .version {
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin-top: 0.8rem;
+            /* Increased from -0.5rem */
+            opacity: 0.8;
+        }
+
+        .bunny-container {
+            margin: 3rem auto;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: var(--secondary);
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(123, 94, 235, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .bunny-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .status {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .logo {
+                font-size: 3rem;
+            }
+
+            .bunny-container {
+                width: 200px;
+                height: 200px;
+            }
+
+            .version {
+                margin-top: 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="logo">BunnySRV</h1>
+        <p class="version">Version @Model.Version</p>
+
+        <div class="bunny-container">
+            <img src="@Model.Protocol://@Model.Domain/images/bunny-banner.jpg" alt="Cute Bunny" class="bunny-image">
+        </div>
+
+        <div class="status">
+            <div class="status-dot"></div>
+            <span>API Server Operational</span>
+        </div>
+    </div>
+</body>
+
+</html>

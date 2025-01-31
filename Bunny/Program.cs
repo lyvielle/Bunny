@@ -11,6 +11,8 @@ namespace BunnySrv {
             }
 
             builder.Services.AddControllers();
+            builder.Services.AddRazorPages();
+
             var app = builder.Build();
 
             // Enable HTTPS redirection for SSL
@@ -21,6 +23,7 @@ namespace BunnySrv {
             app.UseAuthorization();
             app.UseStaticFiles();
 
+            app.MapRazorPages();
             app.MapControllers();
             app.Run();
         }

@@ -25,6 +25,9 @@ namespace BunnySrv.Models {
         [JsonInclude]
         public string AccessId { get; set; } = string.Empty;
 
+        [JsonInclude]
+        public bool UseMediaMIME { get; set;} = false;
+
         public static BunnyAccessDescriptor Create(string fileName, DateTime? accessEndTime) {
             byte[] buffer = SHA256.HashData(Guid.NewGuid().ToByteArray())[..16];
             string accessId = MediaFileResolver.ByteArrayToString(buffer);

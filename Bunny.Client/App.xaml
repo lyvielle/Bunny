@@ -7,6 +7,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Light"/>
                 <ui:ControlsDictionary/>
+                <ResourceDictionary Source="/Bunny;component/Resources/BunnyThemeResources.xaml"/>
                 <ResourceDictionary>
                     <DrawingBrush x:Key="StripedBrush"
                                   Stretch="UniformToFill" TileMode="Tile"

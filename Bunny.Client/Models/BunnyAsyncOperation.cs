@@ -84,14 +84,15 @@ namespace Bunny.Models {
         [ObservableProperty]
         protected string _FailReason = string.Empty;
 
+        protected TimeSpan? _ElapsedTime = null;
+
         public string ElapsedTime {
             get {
-                if(!StartTime.HasValue) {
+                if(!StartTime.HasValue || !_ElapsedTime.HasValue) {
                     return "00:00:00";
                 }
 
-                TimeSpan elapsedTime = DateTime.Now - StartTime.Value;
-                return elapsedTime.ToString(@"hh\:mm\:ss");
+                return _ElapsedTime.Value.ToString(@"hh\:mm\:ss");
             }
         }
         
@@ -184,8 +185,20 @@ namespace Bunny.Models {
             using PeriodicTimer timer = new(TimeSpan.FromSeconds(1));
             while(await timer.WaitForNextTickAsync()) {
                 if(IsCancelled || IsFailed || IsCompleted) {
+                    if(!StartTime.HasValue) {
+                        _ElapsedTime = TimeSpan.Zero;
+                    } else {
+                        _ElapsedTime = DateTime.Now - StartTime.Value;
+                    }
+
                     OnPropertyChanged(nameof(ElapsedTime));
                     break;
+                }
+
+                if(!StartTime.HasValue) {
+                    _ElapsedTime = TimeSpan.Zero;
+                } else {
+                    _ElapsedTime = DateTime.Now - StartTime.Value;
                 }
 
                 OnPropertyChanged(nameof(ElapsedTime));

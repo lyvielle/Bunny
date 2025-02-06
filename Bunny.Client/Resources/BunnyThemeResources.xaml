@@ -1,0 +1,28 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="BunnyColorBlue">#9DB9F6</Color>
+    <SolidColorBrush x:Key="BunnyBrushBlue" Color="{DynamicResource BunnyColorBlue}"/>
+
+    <Color x:Key="BunnyColorLinkBlue">#50B1E3</Color>
+    <SolidColorBrush x:Key="BunnyBrushLinkBlue" Color="{DynamicResource BunnyColorLinkBlue}"/>
+
+    <Color x:Key="BunnyColorRed">#FF6961</Color>
+    <SolidColorBrush x:Key="BunnyBrushRed" Color="{DynamicResource BunnyColorRed}"/>
+
+    <Color x:Key="BunnyColorGray">#686868</Color>
+    <SolidColorBrush x:Key="BunnyBrushGray" Color="{DynamicResource BunnyColorGray}"/>
+
+    <Color x:Key="BunnyColorPrimaryForeground">#333333</Color>
+    <SolidColorBrush x:Key="BunnyBrushPrimaryForeground" Color="{DynamicResource BunnyColorPrimaryForeground}"/>
+
+    <Color x:Key="BunnyColorPrimaryBackground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="BunnyBrushPrimaryBackground" Color="{DynamicResource BunnyColorPrimaryBackground}"/>
+
+    <Color x:Key="BunnyColorPrimaryHighlight">#D8A9F7</Color>
+    <SolidColorBrush x:Key="BunnyBrushPrimaryHighlight" Color="{DynamicResource BunnyColorPrimaryHighlight}"/>
+
+    <Color x:Key="BunnyColorPrimaryUnselected">#C6C6C6</Color>
+    <SolidColorBrush x:Key="BunnyBrushPrimaryUnselected" Color="{StaticResource BunnyColorPrimaryUnselected}"/>
+
+    <Color x:Key="BunnyColorSecondaryUnselected">#F0F0F0</Color>
+    <SolidColorBrush x:Key="BunnyBrushSecondaryUnselected" Color="{StaticResource BunnyColorSecondaryUnselected}"/>
+</ResourceDictionary>

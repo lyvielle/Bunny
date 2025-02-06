@@ -9,6 +9,8 @@
     <Authors>Chloe</Authors>
     <Product>Bunny!</Product>
     <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
+    <AssemblyVersion>2025.1.0.3</AssemblyVersion>
+    <FileVersion>2025.1.0.3</FileVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -28,6 +30,7 @@
     <None Remove="Resources\cinnamoroll-sleeping.png" />
     <None Remove="Resources\cinnamoroll-umbrella.png" />
     <None Remove="Resources\error.png" />
+    <None Remove="Resources\info-icon.png" />
     <None Remove="Resources\info.png" />
     <None Remove="Resources\link-icon.png" />
     <None Remove="Resources\loading-media-library.png" />
@@ -67,6 +70,7 @@
     <Resource Include="Resources\cinnamoroll-sleeping.png" />
     <Resource Include="Resources\cinnamoroll-umbrella.png" />
     <Resource Include="Resources\error.png" />
+    <Resource Include="Resources\info-icon.png" />
     <Resource Include="Resources\info.png" />
     <Resource Include="Resources\link-icon.png" />
     <Resource Include="Resources\loading-media-library.png" />

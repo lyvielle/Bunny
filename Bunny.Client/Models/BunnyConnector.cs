@@ -8,8 +8,11 @@ using System.Text.Json;
 
 namespace Bunny.Models {
     public partial class BunnyConnector : ObservableObject, IDisposable {
-        protected const string BaseUrl = "https://cutebunny.de/";
+        protected const string BaseUrl = "https://cutebunny.io/"; // CF Proxying
+        protected const string BaseUploadUrl = "https://upload.cutebunny.io/"; // CF DNS-Only
+
         //protected const string BaseUrl = "http://localhost:49154/";
+        //protected const string BaseUploadUrl = "http://localhost:49154/";
         protected const int ChunkSize = 4000000; // 4Mb
 
         [ObservableProperty]
@@ -17,12 +20,12 @@ namespace Bunny.Models {
 
         protected HttpClient _HttpClient;
         public BunnyConnector() {
-            _HttpClient = CreateHttpClient();
+            _HttpClient = CreateHttpClient(BaseUrl);
         }
 
-        protected static HttpClient CreateHttpClient() {
+        protected static HttpClient CreateHttpClient(string baseUrl) {
             return new() {
-                BaseAddress = new Uri(BaseUrl),
+                BaseAddress = new Uri(baseUrl),
                 DefaultRequestHeaders = {
                     { "Auth-Token", Constants.UserKey }
                 },
@@ -361,7 +364,7 @@ namespace Bunny.Models {
                     }
                 };
 
-                using HttpClient httpClient = CreateHttpClient();
+                using HttpClient httpClient = CreateHttpClient(BaseUploadUrl);
                 httpClient.Timeout = Timeout.InfiniteTimeSpan;
 
                 using HttpResponseMessage responseMessage = await httpClient.SendAsync(requestMessage, tokenSource.Token);

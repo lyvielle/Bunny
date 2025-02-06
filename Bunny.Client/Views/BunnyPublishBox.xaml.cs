@@ -62,7 +62,7 @@ namespace Bunny.Views {
                 }
 
                 AccessId = SelectedMedia.Media.PublicAccessId ?? "/";
-                Link = "https://cutebunny.de/file?id=" + AccessId;
+                Link = "https://cutebunny.io/file?id=" + AccessId;
                 Status = "Published";
             }
 

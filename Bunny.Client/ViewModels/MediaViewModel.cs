@@ -480,7 +480,8 @@ namespace Bunny.ViewModels {
                 return;
             }
 
-            Clipboard.SetText($"https://cutebunny.de/file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+            Clipboard.SetText($"https://cutebunny.io/file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+            //App.ShowNotification("Link copied to clipboard", App.NotificationIcon.Info);
         }
 
         [RelayCommand]

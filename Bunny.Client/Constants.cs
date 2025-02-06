@@ -1,5 +1,6 @@
 ﻿namespace Bunny {
     public static class Constants {
-        public const string UserKey = "346F085E-C0C5-4E10-8114-26828E497E17-98EEDB25-2F1C-42EA-932B-21A5D20021B2";
+        public const string UserKey = "CEEBF358-392D-426A-BC04-0CF8421E7701-7D7D0D73-5F64-47C9-BB0C-67CD30EBBD9A";
+        public const string NotificationAreaTop = "WindowArea";
     }
 }

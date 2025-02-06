@@ -64,8 +64,7 @@
             <ui:Button Height="36"
                        Margin="3,15,0,0" HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                       Command="{Binding ReloadMediaCommand, Mode=OneWay}"
-                       Foreground="#FF6961">
+                       Command="{Binding ReloadMediaCommand, Mode=OneWay}">
                 <ui:Button.Icon>
                     <ui:ImageIcon Height="20">
                         <ui:ImageIcon.Source>
@@ -191,8 +190,8 @@
                                             HorizontalAlignment="Right" VerticalAlignment="Center"
                                             Orientation="Horizontal">
 
-                                    <ui:ImageIcon Height="17"
-                                                  Margin="10,0,20,0"
+                                    <ui:ImageIcon Height="18"
+                                                  Margin="10,0,15,0"
                                                   d:Visibility="Visible" Cursor="Hand"
                                                   Foreground="#50b1e3" Source="/Bunny;component/Resources/link-icon.png"
                                                   ToolTip="{Binding FileInfo.PubliclyAvailableText, Mode=OneWay}"

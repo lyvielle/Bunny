@@ -120,7 +120,7 @@
                        Grid.ColumnSpan="2"
                        Margin="26,-10,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Top"
-                       d:Text="https://cutebunny.de/file?id=33fadb5f005c6b050279da0b0aab4790" Cursor="Hand"
+                       d:Text="https://cutebunny.io/file?id=33fadb5f005c6b050279da0b0aab4790" Cursor="Hand"
                        FontSize="11" Foreground="#439ce3"
                        Text="{Binding Link, Mode=OneWay}"
                        TextDecorations="Underline" TextTrimming="CharacterEllipsis"/>

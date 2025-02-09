@@ -35,7 +35,7 @@ namespace Bunny.Models {
 
         public async Task<bool> ConnectAsync() {
             try {
-                using HttpResponseMessage responseMessage = await _HttpClient.GetAsync("api/ping");
+                using HttpResponseMessage responseMessage = await _HttpClient.GetAsync("api/ping").ConfigureAwait(false);
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
                     return IsConnected = true;
                 } else {
@@ -58,7 +58,7 @@ namespace Bunny.Models {
             }
 
             try {
-                List<MediaInfo>? mediaInfo = await _HttpClient.GetFromJsonAsync<List<MediaInfo>>("api/read");
+                List<MediaInfo>? mediaInfo = await _HttpClient.GetFromJsonAsync<List<MediaInfo>>("api/read").ConfigureAwait(false);
                 if(mediaInfo == null) {
                     return new BunnyResult<MediaInfo[]>() {
                         Success = false
@@ -96,7 +96,7 @@ namespace Bunny.Models {
                     }
                 };
 
-                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage);
+                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
                     return new BunnyResult() {
                         Success = true
@@ -139,7 +139,7 @@ namespace Bunny.Models {
                     }
                 };
 
-                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage);
+                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
                     MediaInfo? mediaInfo = await responseMessage.Content.ReadFromJsonAsync<MediaInfo>();
                     if(mediaInfo == null) {
@@ -183,7 +183,7 @@ namespace Bunny.Models {
                     }
                 };
 
-                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage);
+                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
                     return new BunnyResult() {
                         Success = true
@@ -229,7 +229,7 @@ namespace Bunny.Models {
                     }
                 };
 
-                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead);
+                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
                 if(responseMessage.StatusCode != HttpStatusCode.OK) {
                     operationHandle.TrySetCancelled();
                 }

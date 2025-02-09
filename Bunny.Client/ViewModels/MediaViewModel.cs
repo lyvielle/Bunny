@@ -89,23 +89,23 @@ namespace Bunny.ViewModels {
         }
 
         private async Task SortMediaAsync() {
-            await _Dispatcher.InvokeAsync(() => Media = new(((List<BunnyDisplayContent>)[.. Media]).Order(BunnyDisplayContentComparer.Instance).Reverse()));
+            await _Dispatcher.InvokeAsync(() => Media = new(((List<BunnyDisplayContent>)[.. Media]).Order(BunnyDisplayContentComparer.Instance).Reverse()), DispatcherPriority.Send);
         }
 
         private async Task SortOperationsAsync() {
-            await _Dispatcher.InvokeAsync(() => Operations = new(((List<BunnyAsyncOperation>)[.. Operations]).Order(BunnyAsyncOperationComparer.Instance).Reverse()));
+            await _Dispatcher.InvokeAsync(() => Operations = new(((List<BunnyAsyncOperation>)[.. Operations]).Order(BunnyAsyncOperationComparer.Instance).Reverse()), DispatcherPriority.Send);
         }
 
         private async Task AddMediaToCollectionAsync(BunnyDisplayContent displayContent) {
             await _Dispatcher.InvokeAsync(() => {
                 Media = new(((List<BunnyDisplayContent>)[.. Media, displayContent]).Order(BunnyDisplayContentComparer.Instance).Reverse());
-            });
+            }, DispatcherPriority.Send);
         }
 
         private async Task AddOperationToCollectionAsync(BunnyAsyncOperation operation) {
             await _Dispatcher.InvokeAsync(() => {
                 Operations = new(((List<BunnyAsyncOperation>)[.. Operations, operation]).Order(BunnyAsyncOperationComparer.Instance).Reverse());
-            });
+            }, DispatcherPriority.Send);
         }
 
         public async Task<bool> TryLoadAsync() {
@@ -113,9 +113,9 @@ namespace Bunny.ViewModels {
                 throw new InvalidOperationException("Connector is not connected");
             }
 
-            await _Dispatcher.InvokeAsync(Media.Clear);
+            await _Dispatcher.InvokeAsync(Media.Clear, DispatcherPriority.Send);
 
-            BunnyResult<MediaInfo[]> mediaResult = await _Connector.GetMediaAsync();
+            BunnyResult<MediaInfo[]> mediaResult = await _Connector.GetMediaAsync().ConfigureAwait(false);
             if(!mediaResult.Success || mediaResult.Result == null) {
                 return false;
             }
@@ -135,7 +135,7 @@ namespace Bunny.ViewModels {
             displayContents.Sort(BunnyDisplayContentComparer.Instance);
             displayContents.Reverse();
 
-            await _Dispatcher.InvokeAsync(() => Media = new(displayContents));
+            await _Dispatcher.InvokeAsync(() => Media = new(displayContents), DispatcherPriority.Send);
 
             return true;
         }
@@ -183,7 +183,7 @@ namespace Bunny.ViewModels {
             BunnyAsyncOperation operation = _Connector.CreateDownloadMediaOperation(mediaInfo, dialog.FileName);
             operation.StatusChanged += OnStatusChanged;
 
-            await _Dispatcher.InvokeAsync(() => Operations.Insert(0, operation));
+            await _Dispatcher.InvokeAsync(() => Operations.Insert(0, operation), DispatcherPriority.Send);
 
             operation.Start();
 
@@ -229,7 +229,7 @@ namespace Bunny.ViewModels {
 
                     _Config.Save();
 
-                    await _Dispatcher.InvokeAsync(() => Media.FirstOrDefault(x => x.Media.Name == downloadContext.DownloadFile.Name)?.Refresh());
+                    await _Dispatcher.InvokeAsync(() => Media.FirstOrDefault(x => x.Media.Name == downloadContext.DownloadFile.Name)?.Refresh(), DispatcherPriority.Send);
                 }
 
                 await SortMediaAsync();
@@ -279,7 +279,7 @@ namespace Bunny.ViewModels {
                     if(displayContent != null) {
                         Media.Remove(displayContent);
                     }
-                });
+                }, DispatcherPriority.Send);
                 _Config.DeleteFile(mediaInfo.Name);
                 _Config.Save();
             } else {
@@ -351,7 +351,7 @@ namespace Bunny.ViewModels {
             BunnyAsyncOperation operation = _Connector.CreateUploadMediaOperation(fInfo);
             operation.StatusChanged += OnStatusChanged;
 
-            await _Dispatcher.InvokeAsync(() => Operations.Insert(0, operation));
+            await _Dispatcher.InvokeAsync(() => Operations.Insert(0, operation), DispatcherPriority.Send);
 
             operation.Start();
 
@@ -419,7 +419,7 @@ namespace Bunny.ViewModels {
                 operation.TrySetCancelled();
             }
 
-            await _Dispatcher.InvokeAsync(() => Operations.Remove(operation));
+            await _Dispatcher.InvokeAsync(() => Operations.Remove(operation), DispatcherPriority.Send);
         }
 
         [RelayCommand]

@@ -20,7 +20,7 @@ namespace Bunny {
             _Connector = new();
             _Dispatcher = dispatcher;
 
-            _ = InitializeAsync();
+            _Dispatcher.InvokeAsync(InitializeAsync, DispatcherPriority.Send);
         }
 
         protected async Task InitializeAsync() {

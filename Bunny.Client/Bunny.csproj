@@ -9,8 +9,8 @@
     <Authors>Chloe</Authors>
     <Product>Bunny!</Product>
     <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
-    <AssemblyVersion>2025.1.0.5</AssemblyVersion>
-    <FileVersion>2025.1.0.5</FileVersion>
+    <AssemblyVersion>2025.1.0.6</AssemblyVersion>
+    <FileVersion>2025.1.0.6</FileVersion>
     <Version>2025.1.0.6</Version>
     <BaseOutputPath></BaseOutputPath>
   </PropertyGroup>
@@ -20,8 +20,8 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DebugType>embedded</DebugType>
-    <Optimize>False</Optimize>
+    <DebugType>none</DebugType>
+    <Optimize>True</Optimize>
   </PropertyGroup>
 
   <ItemGroup>

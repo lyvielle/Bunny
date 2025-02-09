@@ -18,6 +18,8 @@ namespace Bunny.Models {
         public DateTime? PublicAccessStartTime { get; set; } = null;
         [JsonInclude, JsonPropertyName("publicAccessEndTime")]
         public DateTime? PublicAccessEndTime { get; set; } = null;
+        [JsonInclude, JsonPropertyName("serveMediaMimeType")]
+        public bool ServeMediaMimeType { get; set; } = false;
 
         public override int GetHashCode() {
             return Name.GetHashCode();

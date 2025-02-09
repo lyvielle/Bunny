@@ -6,5 +6,7 @@ namespace Bunny.Models {
         public string FileName { get; set; } = string.Empty;
         [JsonInclude, JsonPropertyName("accessEndTime")]
         public DateTime? AccessEndTime { get; set; } = null;
+        [JsonInclude, JsonPropertyName("serveMimeType")]
+        public bool ServeMimeType { get; set; } = false;
     }
 }

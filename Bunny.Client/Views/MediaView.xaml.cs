@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using Wpf.Ui.Controls;
 
 namespace Bunny.Views {
     public partial class MediaView : UserControl {
@@ -65,15 +66,21 @@ namespace Bunny.Views {
             }
         }
 
-        private void OnUploadPreviewDrop(object sender, DragEventArgs e) {
-            //if(null != e.Data && e.Data.GetDataPresent(DataFormats.FileDrop)) {
-            //    string[]? data = e.Data.GetData(DataFormats.FileDrop) as string[];
-            //    e.Handled = true;
-
-            //}
-        }
-
         private void OnUploadPreviewDragEnter(object sender, DragEventArgs e) => HighlightUploadArea();
         private void OnUploadPreviewDragLeave(object sender, DragEventArgs e) => UnhighlightUploadArea();
+
+        private async void OnCopyLinkMouseUp(object sender, MouseButtonEventArgs e) {
+            ImageIcon icon = (ImageIcon)sender;
+            ToolTip toolTip = new() {
+                Content = "Copied link"
+            };
+
+            icon.ToolTip = toolTip;
+            toolTip.IsOpen = true;
+
+            await Task.Delay(500);
+
+            toolTip.IsOpen = false;
+        }
     }
 }

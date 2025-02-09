@@ -26,6 +26,5 @@
             </ui:TitleBar.Icon>
         </ui:TitleBar>
         <ContentPresenter Grid.Row="1" Content="{Binding ViewComponent, Mode=OneWay}"/>
-        <ui:SnackbarPresenter/>
     </Grid>
 </ui:FluentWindow>

@@ -121,7 +121,7 @@ namespace Bunny.Models {
         /// <param name="accessEndTime"></param>
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
-        public async Task<BunnyResult<MediaInfo>> PublishMediaAsync(string mediaName, DateTime? accessEndTime) {
+        public async Task<BunnyResult<MediaInfo>> PublishMediaAsync(string mediaName, DateTime? accessEndTime, bool serveMimeType) {
             if(!IsConnected) {
                 throw new InvalidOperationException("Connector is not connected!");
             }
@@ -130,6 +130,7 @@ namespace Bunny.Models {
                 PublishInfo publishInfo = new() {
                     FileName = mediaName,
                     AccessEndTime = accessEndTime,
+                    ServeMimeType = serveMimeType
                 };
 
                 using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/publish") {

@@ -7,6 +7,7 @@
         public const string MediaBasePath = "./content/media/";
         public const string ConfigBasePath = "./content/cfg/";
         public const string TmpBasePath = "./content/tmp/";
+        public const string AvatarBasePath = "./content/avatar/";
 
         public const string CurrentDomain = "cutebunny.io";
         public static readonly string[] TrustedDomains = [

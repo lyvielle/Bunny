@@ -16,6 +16,8 @@ namespace BunnySrv.Models {
         public DateTime? PublicAccessStartTime { get; set; } = null;
         [JsonInclude, JsonPropertyName("publicAccessEndTime")]
         public DateTime? PublicAccessEndTime { get; set; } = null;
+        [JsonInclude, JsonPropertyName("serveMediaMimeType")]
+        public bool ServeMediaMimeType { get; set; } = false;
 
         public static MediaInfo Create(BunnyFile file, BunnyAccessDescriptor? accessDescriptor = null) {
             return new MediaInfo() {
@@ -25,7 +27,8 @@ namespace BunnySrv.Models {
                 IsPublished = accessDescriptor != null,
                 PublicAccessStartTime = accessDescriptor?.AccessStartTime,
                 PublicAccessEndTime = accessDescriptor?.AccessEndTime,
-                PublicAccessId = accessDescriptor?.AccessId
+                PublicAccessId = accessDescriptor?.AccessId,
+                ServeMediaMimeType = accessDescriptor != null && accessDescriptor.ServeMediaMimeType
             };
         }
     }

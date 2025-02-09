@@ -39,6 +39,8 @@ namespace Bunny.Views {
         [ObservableProperty]
         protected string _Link = string.Empty;
 
+        [ObservableProperty]
+        protected bool _ServeMediaMimeType = false;
         public bool CanUnpublish {
             get {
                 return SelectedMedia.Media.IsPublished;
@@ -61,6 +63,7 @@ namespace Bunny.Views {
                     SelectedDate = SelectedMedia.Media.PublicAccessEndTime.Value;
                 }
 
+                ServeMediaMimeType = SelectedMedia.Media.ServeMediaMimeType;
                 AccessId = SelectedMedia.Media.PublicAccessId ?? "/";
                 Link = "https://cutebunny.io/file?id=" + AccessId;
                 Status = "Published";
@@ -109,7 +112,7 @@ namespace Bunny.Views {
             try {
                 await Task.Delay(TimeSpan.FromSeconds(1.5));
 
-                BunnyResult<MediaInfo> publishResult = await Connector.PublishMediaAsync(SelectedMedia.Media.Name, SelectedDate);
+                BunnyResult<MediaInfo> publishResult = await Connector.PublishMediaAsync(SelectedMedia.Media.Name, SelectedDate, ServeMediaMimeType);
                 if(publishResult.Success) {
                     UpdatedMedia = publishResult.Result;
                     MediaUpdated = true;

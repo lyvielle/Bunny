@@ -4,6 +4,7 @@ namespace Bunny {
     public partial class MainWindowView : FluentWindow {
         public MainWindowView() {
             InitializeComponent();
+
         }
     }
 }

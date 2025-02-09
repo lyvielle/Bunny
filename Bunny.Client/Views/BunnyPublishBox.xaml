@@ -5,8 +5,8 @@
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="clr-namespace:Bunny.Models"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:views="clr-namespace:Bunny.Views"
                  x:Name="wnd"
-                 MinWidth="600" MinHeight="380"
-                 MaxWidth="600" MaxHeight="390"
+                 MinWidth="600" MinHeight="420"
+                 MaxWidth="600" MaxHeight="420"
                  DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
                  Icon="/Bunny;component/Resources/bunny-icon.png" ResizeMode="NoResize"
                  WindowStartupLocation="CenterOwner"
@@ -37,6 +37,7 @@
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="45"/>
+                <RowDefinition Height="45"/>
                 <RowDefinition Height="15"/>
                 <RowDefinition Height="35"/>
                 <RowDefinition Height="*"/>
@@ -58,13 +59,16 @@
                        Text="Public end date:"/>
             <TextBlock Grid.Row="3"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                       Text="Allow embed:"/>
+            <TextBlock Grid.Row="4"
+                       HorizontalAlignment="Left" VerticalAlignment="Center"
                        Text="Access Id:"/>
-            <TextBlock Grid.Row="5"
+            <TextBlock Grid.Row="6"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
                        Text="Status:"/>
 
             <TextBlock Grid.Row="0" Grid.Column="1"
-                       Margin="26,0,0,0" HorizontalAlignment="Left"
+                       Margin="20,0,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Center"
                        d:Text="15138.jpg"
                        Text="{Binding SelectedMedia.Media.Name, Mode=OneWay}"
@@ -109,25 +113,30 @@
                 </ui:Button>
             </StackPanel>
 
-            <TextBlock Grid.Row="3" Grid.Column="1"
+            <CheckBox Grid.Row="3" Grid.Column="1"
+                      Height="32"
+                      Margin="15,0,5,0"
+                      IsChecked="{Binding ServeMediaMimeType}"/>
+
+            <TextBlock Grid.Row="4" Grid.Column="1"
                        Grid.ColumnSpan="2"
-                       Margin="26,0,0,0" HorizontalAlignment="Left"
+                       Margin="20,0,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Center"
                        d:Text="33fadb5f005c6b050279da0b0aab4790" Foreground="Gray"
                        Text="{Binding AccessId, Mode=OneWay}"
                        TextTrimming="CharacterEllipsis"/>
-            <TextBlock Grid.Row="4" Grid.Column="1"
+            <TextBlock Grid.Row="5" Grid.Column="1"
                        Grid.ColumnSpan="2"
-                       Margin="26,-10,0,0" HorizontalAlignment="Left"
+                       Margin="20,-10,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Top"
                        d:Text="https://cutebunny.io/file?id=33fadb5f005c6b050279da0b0aab4790" Cursor="Hand"
                        FontSize="11" Foreground="#439ce3"
                        Text="{Binding Link, Mode=OneWay}"
                        TextDecorations="Underline" TextTrimming="CharacterEllipsis"/>
 
-            <TextBlock Grid.Row="5" Grid.Column="1"
+            <TextBlock Grid.Row="6" Grid.Column="1"
                        Grid.ColumnSpan="2"
-                       Margin="26,0,0,0" HorizontalAlignment="Left"
+                       Margin="20,0,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Center"
                        d:Text="Published" FontWeight="Medium"
                        Text="{Binding Status, Mode=OneWay}"/>

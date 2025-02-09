@@ -1,4 +1,5 @@
 using BunnySrv.Models;
+using BunnySrv.Utility;
 using ByteSizeLib;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Diagnostics;
@@ -12,6 +13,15 @@ namespace BunnySrv.Pages {
         public string FileSize { get; set; } = string.Empty;
 
         public string Protocol { get; set; } = "https";
+
+        public bool ServeMediaMimeType { get; set; } = false;
+        public bool ServeMediaAsVideo {
+            get {
+                return MimeType.StartsWith("video");
+            }
+        }
+
+        public string MimeType { get; set; } = "application/octet-stream";
 
         public void OnGet(string id) {
             Domain = Request.GetDomain();
@@ -49,6 +59,12 @@ namespace BunnySrv.Pages {
                 }
 
                 ByteSize fileSize = ByteSize.FromBytes(accessDescriptor.File.FileSize);
+
+                string mediaMimeType = MimeMapper.GetMimeType(Path.GetExtension(accessDescriptor.FileName) ?? string.Empty);
+                if(mediaMimeType.StartsWith("video") || mediaMimeType.StartsWith("image")) {
+                    MimeType = mediaMimeType;
+                    ServeMediaMimeType = accessDescriptor.ServeMediaMimeType;
+                }
 
                 FileName = accessDescriptor.FileName;
                 FileSize = $"{Math.Round(fileSize.LargestWholeNumberDecimalValue, 2)} {fileSize.LargestWholeNumberDecimalSymbol}";

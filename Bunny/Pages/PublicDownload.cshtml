@@ -21,19 +21,44 @@
     <meta property="og:url" content="@Model.Protocol://@Model.Domain/" />
     <meta property="og:title" content="@Model.Domain - @Model.FileName" />
     <meta property="og:description" content="This file has been published and is available for download." />
-    <meta property="og:image" content="/images/bunny-banner-slim.jpg" />
+    <meta property="og:site_name" content="@Model.Domain"/>
 
-    <meta property="twitter:card" content="summary_large_image" />
+    @if(Model.ServeMediaMimeType) {
+        @if(Model.ServeMediaAsVideo) {
+            <meta property="og:video" content="/file/preview/@Model.FileName" />
+            <meta property="og:type" content="video.episode">
+        } else {
+            <meta property="og:image" content="/file/preview/@Model.FileName" />
+        }
+
+        <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName">
+    } else {
+        <meta property="og:image" content="/images/bunny-banner-slim.jpg" />
+        <meta property="og:url" content="@Model.Protocol://@Model.Domain/file?id=@Model.Id">
+    }
+
     <meta property="twitter:url" content="@Model.Protocol://@Model.Domain/" />
     <meta property="twitter:title" content="@Model.Domain - @Model.FileName" />
     <meta property="twitter:description" content="This file has been published and is available for download." />
-    <meta property="twitter:image" content="/images/bunny-banner-slim.jpg" />
-    <meta property="og:url" content="@Model.Protocol://@Model.Domain/file?id=@Model.Id">
+
+    @if(Model.ServeMediaMimeType) {
+        @if(Model.ServeMediaAsVideo) {
+            <meta name="twitter:card" content="player" />
+            <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+        } else {
+            <meta property="twitter:card" content="summary_large_image" />
+            <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+        }
+    } else {
+        <meta property="twitter:card" content="summary_large_image" />
+        <meta property="twitter:image" content="/images/bunny-banner-slim.jpg" />
+    }
 
     <style>
         :root {
             --primary: #1a1a1a;
             --secondary: #2d2d2d;
+            --tetriary: #222222;
             --accent: #7b5eeb;
             --text: #f0f0f0;
         }
@@ -64,10 +89,48 @@
         }
 
         .container {
-            max-width: 500px;
+            max-width: 800px;
             padding: 2rem;
             margin: auto;
+            text-align: center;
         }
+
+        .media-container {
+            width: 100%;
+            max-width: 800px;
+            max-height: 600px;
+            margin: 0 auto 2rem;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--secondary);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .media-content {
+            width: 100%;
+            max-width: 800px;
+            max-height: 600px;
+            height: 100%;
+            object-fit: contain;
+            background: var(--tetriary);
+        }
+
+        .download-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+            margin-top: 1rem;
+        }
+
+            .download-button:hover {
+                transform: translateY(-2px);
+            }
 
         .bunny-gif {
             width: 180px;
@@ -101,17 +164,14 @@
             position: relative;
         }
 
-        .progress-container::after {
-            content: '';
-            position: absolute;
-            width: 40%;
-            height: 100%;
-            background: linear-gradient(90deg,
-                    transparent 0%,
-                    var(--accent) 50%,
-                    transparent 100%);
-            animation: loading 1.8s infinite;
-        }
+            .progress-container::after {
+                content: '';
+                position: absolute;
+                width: 40%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+                animation: loading 1.8s infinite;
+            }
 
         .help-link {
             color: rgba(240, 240, 240, 0.6);
@@ -122,9 +182,9 @@
             margin-top: 2rem;
         }
 
-        .help-link:hover {
-            color: var(--accent);
-        }
+            .help-link:hover {
+                color: var(--accent);
+            }
 
         @@keyframes loading {
             0% {
@@ -137,6 +197,10 @@
         }
 
         @@media (max-width: 480px) {
+            .media-content {
+                height: 300px;
+            }
+
             .container {
                 padding: 1.5rem;
             }
@@ -163,28 +227,51 @@
     <div class="branding">@Model.Domain</div>
 
     <div class="container">
-        <img src="@Model.Protocol://@Model.Domain/images/bunny-waiting.gif" alt="Download in progress" class="bunny-gif">
+        @if(Model.ServeMediaMimeType) {
+            @if(Model.ServeMediaAsVideo) {
+                <div class="media-container">
+                    <video class="media-content" width="540" height="310" controls><source src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" type="@Model.MimeType" /></video>
+                </div>
+            } else {
+                <div class="media-container">
+                    <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+                </div>
+            }
 
-        <h1>Download Starting</h1>
+            <div class="file-info">
+                @Model.FileName<br>
+                <small>(@Model.FileSize)</small>
+            </div>
 
-        <div class="file-info">
-            @Model.FileName<br>
-            <small>(@Model.FileSize)</small>
-        </div>
+            <a href="@Model.Protocol://@Model.Domain/file/download?id=@Model.Id" class="download-button">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                </svg>
+                Click here to download file
+            </a>
+        } else {
+            <img src="@Model.Protocol://@Model.Domain/images/bunny-waiting.gif" alt="Download in progress" class="bunny-gif">
 
-        <div class="progress-container"></div>
+            <h1>Download Starting</h1>
 
-        <a href="@Model.Protocol://@Model.Domain/file/download?id=@Model.Id" class="help-link">
-            Not starting? Click here
-        </a>
+            <div class="file-info">
+                @Model.FileName<br>
+                <small>(@Model.FileSize)</small>
+            </div>
 
-        <script>
-            // Automatically redirects to the file download URL
-            window.onload = function () {
-                window.location.assign("@Model.Protocol://@Model.Domain/file/download?id=@Model.Id");
-            };
-        </script>
+            <div class="progress-container"></div>
 
+            <a href="@Model.Protocol://@Model.Domain/file/download?id=@Model.Id" class="help-link">
+                Not starting? Click here
+            </a>
+
+            <script>
+                // Automatically redirects to the file download URL
+                window.onload = function () {
+                    window.location.assign("@Model.Protocol://@Model.Domain/file/download?id=@Model.Id");
+                };
+            </script>
+        }
     </div>
 </body>
 </html>

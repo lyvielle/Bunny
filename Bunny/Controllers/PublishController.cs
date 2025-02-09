@@ -24,7 +24,7 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Invalid file name provided" });
                 }
 
-                BunnyAccessDescriptor accessDescriptor = BunnyAccessDescriptor.Create(publishInfo.FileName, publishInfo.AccessEndTime);
+                BunnyAccessDescriptor accessDescriptor = BunnyAccessDescriptor.Create(publishInfo.FileName, publishInfo.AccessEndTime, publishInfo.ServeMimeType);
 
                 BunnyAccessDescriptor? oldAccessDescriptor = config.GetAccessDescriptorByFileName(publishInfo.FileName);
                 if(oldAccessDescriptor != null) {

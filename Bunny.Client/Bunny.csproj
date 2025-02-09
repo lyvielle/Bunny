@@ -9,8 +9,9 @@
     <Authors>Chloe</Authors>
     <Product>Bunny!</Product>
     <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
-    <AssemblyVersion>2025.1.0.3</AssemblyVersion>
-    <FileVersion>2025.1.0.3</FileVersion>
+    <AssemblyVersion>2025.1.0.5</AssemblyVersion>
+    <FileVersion>2025.1.0.5</FileVersion>
+    <Version>2025.1.0.5</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">

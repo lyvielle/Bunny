@@ -481,7 +481,6 @@ namespace Bunny.ViewModels {
             }
 
             Clipboard.SetText($"https://cutebunny.io/file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
-            //App.ShowNotification("Link copied to clipboard", App.NotificationIcon.Info);
         }
 
         [RelayCommand]
@@ -496,6 +495,7 @@ namespace Bunny.ViewModels {
                 fileInfo.Media.PublicAccessStartTime = displayContent.Media.PublicAccessStartTime = publishDialogue.UpdatedMedia.PublicAccessStartTime;
                 fileInfo.Media.PublicAccessEndTime = displayContent.Media.PublicAccessEndTime = publishDialogue.UpdatedMedia.PublicAccessEndTime;
                 fileInfo.Media.PublicAccessId = displayContent.Media.PublicAccessId = publishDialogue.UpdatedMedia.PublicAccessId;
+                fileInfo.Media.ServeMediaMimeType = displayContent.Media.ServeMediaMimeType = publishDialogue.UpdatedMedia.ServeMediaMimeType;
 
                 _Config.AddOrOverwriteFile(fileInfo);
                 _Config.Save();

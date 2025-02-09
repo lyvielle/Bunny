@@ -2,19 +2,36 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Wpf.Ui;
 using Wpf.Ui.Appearance;
+using Wpf.Ui.Controls;
 
 namespace Bunny {
     public partial class App : Application {
         public class NotificationIcon {
-            public static readonly NotificationIcon Info = new(new Uri("/Bunny;component/Resources/info-icon.png", UriKind.RelativeOrAbsolute));
+            protected static readonly ImageSourceConverter _ImageSourceConverter = new();
+
+            public static readonly NotificationIcon Info = new("/Bunny;component/Resources/info-icon.png");
 
             public Uri IconUri { get; }
             public BitmapImage Image { get; }
 
-            private NotificationIcon(Uri iconUri) {
-                IconUri = iconUri;
-                Image = new BitmapImage(iconUri);
+            protected string _IconUriPath;
+
+            protected NotificationIcon(string iconUri) {
+                if(!iconUri.StartsWith("pack://application:,,,")) {
+                    iconUri = "pack://application:,,," + iconUri;
+                }
+
+                _IconUriPath = iconUri;
+
+                IconUri = new Uri(_IconUriPath, UriKind.RelativeOrAbsolute);
+                Image = new BitmapImage(IconUri);
+            }
+
+            protected ImageSource? _ImageSource = null;
+            public ImageSource? GetImageSource() {
+                return _ImageSource ??= _ImageSourceConverter.ConvertFromString(_IconUriPath) as ImageSource;
             }
         }
 

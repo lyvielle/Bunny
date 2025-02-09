@@ -74,6 +74,7 @@
                 </ui:Button.Icon>
             </ui:Button>
         </StackPanel>
+
         <ui:DynamicScrollViewer Grid.Row="1" Grid.ColumnSpan="2"
                                 VerticalScrollBarVisibility="Visible">
             <ui:ListView d:ItemsSource="{d:SampleData}"
@@ -193,7 +194,8 @@
                                     <ui:ImageIcon Height="18"
                                                   Margin="10,0,15,0"
                                                   d:Visibility="Visible" Cursor="Hand"
-                                                  Foreground="#50b1e3" Source="/Bunny;component/Resources/link-icon.png"
+                                                  Foreground="#50b1e3" MouseLeftButtonUp="OnCopyLinkMouseUp"
+                                                  Source="/Bunny;component/Resources/link-icon.png"
                                                   ToolTip="{Binding FileInfo.PubliclyAvailableText, Mode=OneWay}"
                                                   Visibility="{Binding FileInfo.Media.IsPublished, Mode=OneWay, Converter={StaticResource IsEqualToVisibilityConverter}, ConverterParameter=True}">
                                         <i:Interaction.Triggers>
@@ -471,7 +473,7 @@
               AllowDrop="True" Cursor="Hand"
               MouseEnter="OnUploadMouseEnter" MouseLeave="OnUploadMouseLeave"
               PreviewDragEnter="OnUploadPreviewDragEnter" PreviewDragLeave="OnUploadPreviewDragLeave"
-              PreviewDragOver="OnUploadPreviewDragOver" PreviewDrop="OnUploadPreviewDrop">
+              PreviewDragOver="OnUploadPreviewDragOver">
             <i:Interaction.Triggers>
                 <i:EventTrigger EventName="MouseLeftButtonUp">
                     <i:InvokeCommandAction Command="{Binding UploadMediaCommand, Mode=OneWay}"/>

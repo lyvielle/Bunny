@@ -11,7 +11,7 @@
     <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
     <AssemblyVersion>2025.1.0.5</AssemblyVersion>
     <FileVersion>2025.1.0.5</FileVersion>
-    <Version>2025.1.0.5</Version>
+    <Version>2025.1.0.6</Version>
     <BaseOutputPath></BaseOutputPath>
   </PropertyGroup>
 

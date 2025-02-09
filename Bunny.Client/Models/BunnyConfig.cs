@@ -1,5 +1,4 @@
 ﻿using System.IO;
-using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -11,7 +10,14 @@ namespace Bunny.Models {
         [JsonIgnore]
         private static string ConfigPath {
             get {
-                string directoryPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
+                string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string appName = Path.GetFileNameWithoutExtension(AppDomain.CurrentDomain.FriendlyName);
+
+                string directoryPath = Path.Combine(appDataPath, appName);
+                if(!Directory.Exists(directoryPath)) {
+                    Directory.CreateDirectory(directoryPath);
+                }
+
                 return Path.Combine(directoryPath, "bunny.cfg");
             }
         }

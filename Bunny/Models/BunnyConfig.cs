@@ -172,9 +172,9 @@ namespace BunnySrv.Models {
             }
         }
 
-        public bool DeleteAccessDescriptor(string accessDescriptorName) {
+        public bool DeleteAccessDescriptor(string fileName) {
             lock(_Lock) {
-                BunnyAccessDescriptor? accessDescriptor = AccessDescriptors.FirstOrDefault(x => x.FileName == accessDescriptorName);
+                BunnyAccessDescriptor? accessDescriptor = AccessDescriptors.FirstOrDefault(x => x.FileName == fileName);
                 if(accessDescriptor != null) {
                     AccessDescriptors.Remove(accessDescriptor);
                     return true;

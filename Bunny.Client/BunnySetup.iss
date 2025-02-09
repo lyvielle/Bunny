@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Bunny!"
-#define MyAppVersion "2025.1.0.5"
+#define MyAppVersion "2025.1.0.6"
 #define MyAppPublisher "Chloe"
 #define MyAppURL "https://cutebunny.io/"
 #define MyAppExeName "Bunny.exe"

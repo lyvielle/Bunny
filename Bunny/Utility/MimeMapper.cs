@@ -1,6 +1,6 @@
 ﻿namespace BunnySrv.Utility {
     public static class MimeMapper {
-        private static IDictionary<string, string> _mappings = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase) {
+        private static IDictionary<string, string> _Mappings = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase) {
         #region Big freaking list of mime types
         // combination of values from Windows 7 Registry and 
         // from C:\Windows\System32\inetsrv\config\applicationHost.config
@@ -574,7 +574,7 @@
                 extension = "." + extension;
             }
 
-            return _mappings.TryGetValue(extension, out string? mime) ? mime : "application/octet-stream";
+            return _Mappings.TryGetValue(extension, out string? mime) ? mime : "application/octet-stream";
         }
     }
 }

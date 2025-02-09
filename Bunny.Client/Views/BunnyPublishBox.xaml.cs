@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using Wpf.Ui.Controls;
 
@@ -44,6 +45,13 @@ namespace Bunny.Views {
         public bool CanUnpublish {
             get {
                 return SelectedMedia.Media.IsPublished;
+            }
+        }
+
+        public bool CanServeMediaMime {
+            get {
+                string mimeType = MimeMapper.GetMimeType(Path.GetExtension(SelectedMedia.Media.Name) ?? string.Empty);
+                return mimeType.StartsWith("video") || mimeType.StartsWith("image");
             }
         }
 

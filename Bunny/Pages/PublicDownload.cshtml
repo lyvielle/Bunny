@@ -20,7 +20,9 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="@Model.Protocol://@Model.Domain/" />
     <meta property="og:title" content="@Model.Domain - @Model.FileName" />
-    <meta property="og:description" content="This file has been published and is available for download." />
+    @if(!Model.ServeMediaMimeType) {
+        <meta property="og:description" content="This file has been published and is available for download." />
+    }
     <meta property="og:site_name" content="@Model.Domain"/>
 
     @if(Model.ServeMediaMimeType) {
@@ -39,7 +41,9 @@
 
     <meta property="twitter:url" content="@Model.Protocol://@Model.Domain/" />
     <meta property="twitter:title" content="@Model.Domain - @Model.FileName" />
-    <meta property="twitter:description" content="This file has been published and is available for download." />
+    @if(!Model.ServeMediaMimeType) {
+        <meta property="twitter:description" content="This file has been published and is available for download." />
+    }
 
     @if(Model.ServeMediaMimeType) {
         @if(Model.ServeMediaAsVideo) {

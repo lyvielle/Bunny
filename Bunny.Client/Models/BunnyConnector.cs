@@ -9,11 +9,11 @@ using System.Text.Json;
 
 namespace Bunny.Models {
     public partial class BunnyConnector : ObservableObject, IDisposable {
-        //protected const string BaseUrl = "https://cutebunny.io/"; // CF Proxying
-        //protected const string BaseUploadUrl = "https://upload.cutebunny.io/"; // CF DNS-Only
+        protected const string BaseUrl = "https://cutebunny.io/"; // CF Proxying
+        protected const string BaseUploadUrl = "https://upload.cutebunny.io/"; // CF DNS-Only
 
-        protected const string BaseUrl = "http://localhost:49156/";
-        protected const string BaseUploadUrl = "http://localhost:49156/";
+        //protected const string BaseUrl = "http://localhost:49156/";
+        //protected const string BaseUploadUrl = "http://localhost:49156/";
         protected const int ChunkSize = 4000000; // 4Mb
 
         [ObservableProperty]

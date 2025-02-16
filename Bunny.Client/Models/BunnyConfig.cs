@@ -59,13 +59,13 @@ namespace Bunny.Models {
 
         public BunnyFileInfo? GetFile(string fileName) {
             lock(_Lock) {
-                return Files.FirstOrDefault(x => x.Media.Name == fileName);
+                return Files.FirstOrDefault(x => x.Media.FileName == fileName);
             }
         }
 
         public bool DeleteFile(string fileName) {
             lock(_Lock) {
-                BunnyFileInfo? file = Files.FirstOrDefault(x => x.Media.Name == fileName);
+                BunnyFileInfo? file = Files.FirstOrDefault(x => x.Media.FileName == fileName);
                 if(file != null) {
                     Files.Remove(file);
                     return true;
@@ -77,9 +77,9 @@ namespace Bunny.Models {
 
         public void AddFile(BunnyFileInfo file) {
             lock(_Lock) {
-                BunnyFileInfo? tmpFile = Files.FirstOrDefault(x => x.Media.Name == file.Media.Name);
+                BunnyFileInfo? tmpFile = Files.FirstOrDefault(x => x.Media.FileName == file.Media.FileName);
                 if(tmpFile != null) {
-                    throw new Exception($"File '{file.Media.Name}' already exists in the configuration!");
+                    throw new Exception($"File '{file.Media.FileName}' already exists in the configuration!");
                 }
 
                 Files.Add(file);
@@ -88,7 +88,7 @@ namespace Bunny.Models {
 
         public void AddOrOverwriteFile(BunnyFileInfo file) {
             lock(_Lock) {
-                BunnyFileInfo? tmpFile = Files.FirstOrDefault(x => x.Media.Name == file.Media.Name);
+                BunnyFileInfo? tmpFile = Files.FirstOrDefault(x => x.Media.FileName == file.Media.FileName);
                 if(tmpFile != null) {
                     Files.Remove(tmpFile);
                 }

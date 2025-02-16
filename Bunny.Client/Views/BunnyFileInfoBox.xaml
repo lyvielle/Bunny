@@ -72,7 +72,7 @@
                           VerticalAlignment="Center"
                           d:Text="Leipzig.mp4" FontSize="14"
                           FontWeight="Medium"
-                          Text="{Binding FileInfo.Media.Name, Mode=OneWay}"
+                          Text="{Binding FileInfo.Media.FileName, Mode=OneWay}"
                           TextTrimming="CharacterEllipsis"/>
 
             <ui:TextBlock Grid.Row="2" Grid.Column="1"

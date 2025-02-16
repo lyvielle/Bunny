@@ -2,6 +2,7 @@
 using Bunny.ViewModels;
 using Bunny.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -45,11 +46,16 @@ namespace Bunny {
                 } else {
                     await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView("Unable to connect to server"));
 #if DEBUG
-                //_ = Task.Run(InitializeAsync);
+                _ = Task.Run(InitializeAsync);
 #endif
                 }
             } catch(Exception ex) {
+#if DEBUG
+                Debug.WriteLine(ex);
+                _ = Task.Run(InitializeAsync);
+#else
                 await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView($"An internal error occurred\n{ex.GetType().Name}: {ex.Message}"));
+#endif
             }
         }
 

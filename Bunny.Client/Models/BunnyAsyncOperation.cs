@@ -46,10 +46,10 @@ namespace Bunny.Models {
 
     public partial class BunnyAsyncOperation : ObservableObject {
         public delegate void BunnyProgressChangedEventHandler(BunnyAsyncOperation operation, double progress);
-        public delegate void bunnyStatusChangedEventHandler(BunnyAsyncOperation operation, BunnyStatusType statusType);
+        public delegate void BunnyStatusChangedEventHandler(BunnyAsyncOperation operation, BunnyStatusType statusType);
 
         public event BunnyProgressChangedEventHandler? ProgressChanged;
-        public event bunnyStatusChangedEventHandler? StatusChanged;
+        public event BunnyStatusChangedEventHandler? StatusChanged;
 
         [ObservableProperty]
         protected string _Name;

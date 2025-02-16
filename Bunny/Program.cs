@@ -1,3 +1,5 @@
+using BunnySrv.Models;
+
 namespace BunnySrv {
     public class Program {
         public static void Main(string[] args) {
@@ -12,6 +14,7 @@ namespace BunnySrv {
 
             builder.Services.AddControllers();
             builder.Services.AddRazorPages();
+            builder.Services.AddSingleton(_ => new SecureSessionController());
 
             var app = builder.Build();
 
@@ -22,7 +25,9 @@ namespace BunnySrv {
 
             app.UseAuthorization();
             app.UseStaticFiles();
+            app.UseAntiforgery();
 
+            app.UseRouting();
             app.MapRazorPages();
             app.MapControllers();
             app.Run();

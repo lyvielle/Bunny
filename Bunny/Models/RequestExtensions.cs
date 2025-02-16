@@ -15,5 +15,31 @@
                     : Constants.CurrentDomain;
             }
         }
+
+        public static string? GetIpAddress(this HttpRequest request) {
+            string ipAddress = string.Empty;
+            if(request.Headers.TryGetValue("X-Real-IP", out var values) && values.Count > 0) {
+                ipAddress = values[0] ?? string.Empty;
+            }
+
+            if(!string.IsNullOrEmpty(ipAddress)) {
+                return ipAddress;
+            }
+
+            if(request.Headers.TryGetValue("X-Forwarded-For", out values) && values.Count > 0) {
+                ipAddress = values[0] ?? string.Empty;
+            }
+
+            if(!string.IsNullOrEmpty(ipAddress)) {
+                string[] parts = ipAddress.Split(',');
+                if(parts.Length > 0) {
+                    ipAddress = parts[0];
+                }
+
+                return ipAddress;
+            }
+
+            return request?.HttpContext?.Connection?.RemoteIpAddress?.ToString();
+        }
     }
 }

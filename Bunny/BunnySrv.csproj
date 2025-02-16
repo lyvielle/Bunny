@@ -6,19 +6,27 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>29ffb99a-f7e5-4647-b7fa-22181dc4fd4f</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <Version>1.1.4</Version>
+    <Version>1.1.5</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="content\**" />
+    <Compile Remove="keys\**" />
     <Content Remove="content\**" />
+    <Content Remove="keys\**" />
     <EmbeddedResource Remove="content\**" />
+    <EmbeddedResource Remove="keys\**" />
     <None Remove="content\**" />
+    <None Remove="keys\**" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="ByteSize" Version="2.1.2" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bunny.Shared\Bunny.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

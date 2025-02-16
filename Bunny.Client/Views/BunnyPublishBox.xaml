@@ -5,8 +5,8 @@
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="clr-namespace:Bunny.Models"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:views="clr-namespace:Bunny.Views"
                  x:Name="wnd"
-                 MinWidth="600" MinHeight="420"
-                 MaxWidth="600" MaxHeight="420"
+                 MinWidth="600" MinHeight="555"
+                 MaxWidth="600" MaxHeight="600"
                  DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
                  Icon="/Bunny;component/Resources/bunny-icon.png" ResizeMode="NoResize"
                  WindowStartupLocation="CenterOwner"
@@ -38,6 +38,9 @@
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="45"/>
                 <RowDefinition Height="45"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="45"/>
+                <RowDefinition Height="45"/>
                 <RowDefinition Height="15"/>
                 <RowDefinition Height="35"/>
                 <RowDefinition Height="*"/>
@@ -59,11 +62,17 @@
                        Text="Public end date:"/>
             <TextBlock Grid.Row="3"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
-                       Text="Allow embed:"/>
+                       Text="Allow filename:"/>
             <TextBlock Grid.Row="4"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                       Text="Allow embed:"/>
+            <TextBlock Grid.Row="5"
+                       HorizontalAlignment="Left" VerticalAlignment="Center"
+                       Text="Use password:"/>
+            <TextBlock Grid.Row="7"
+                       HorizontalAlignment="Left" VerticalAlignment="Center"
                        Text="Access Id:"/>
-            <TextBlock Grid.Row="6"
+            <TextBlock Grid.Row="9"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
                        Text="Status:"/>
 
@@ -71,7 +80,7 @@
                        Margin="20,0,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Center"
                        d:Text="15138.jpg"
-                       Text="{Binding SelectedMedia.Media.Name, Mode=OneWay}"
+                       Text="{Binding SelectedMedia.Media.FileName, Mode=OneWay}"
                        TextTrimming="CharacterEllipsis"/>
 
             <ui:Button Grid.Row="0" Grid.Column="2"
@@ -84,7 +93,7 @@
             <ui:TextBox Grid.Row="1" Grid.Column="1"
                         Grid.ColumnSpan="2"
                         Height="32"
-                        Margin="15,0,5,0"
+                        Margin="14,0,5,0"
                         d:Text="26.11.2004 16:30" FontSize="13"
                         IsReadOnly="True"
                         Text="{Binding PublishDateStart, Mode=OneWay}"/>
@@ -92,7 +101,7 @@
 
             <ui:TextBox Grid.Row="2" Grid.Column="1"
                         Height="32"
-                        Margin="15,0,5,0"
+                        Margin="14,0,5,0"
                         d:Text="26.11.2004 16:30" FontSize="13"
                         IsReadOnly="True"
                         Text="{Binding PublishDateEnd, Mode=OneWay}"/>
@@ -116,17 +125,69 @@
             <CheckBox Grid.Row="3" Grid.Column="1"
                       Height="32"
                       Margin="15,0,5,0"
+                      IsChecked="{Binding ServeMediaFileName}"/>
+
+            <CheckBox Grid.Row="4" Grid.Column="1"
+                      Height="32"
+                      Margin="15,0,5,0"
                       IsChecked="{Binding ServeMediaMimeType}"
                       IsEnabled="{Binding CanServeMediaMime, Mode=OneWay}"/>
 
-            <TextBlock Grid.Row="4" Grid.Column="1"
+            <CheckBox Grid.Row="5" Grid.Column="1"
+                      Height="32"
+                      Margin="15,0,5,0"
+                      IsChecked="{Binding UsePassword}"/>
+
+            <Grid Grid.Row="6" Grid.Column="1"
+                  Grid.ColumnSpan="2"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ui:PasswordBox x:Name="passwordBox"
+                                Grid.Column="0"
+                                Height="32"
+                                Margin="14,0,5,0" HorizontalAlignment="Stretch"
+                                d:Text="26.11.2004 16:30" FontSize="13"
+                                Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}">
+                    <ui:PasswordBox.Style>
+                        <Style BasedOn="{StaticResource ResourceKey={x:Type ui:PasswordBox}}" TargetType="{x:Type ui:PasswordBox}">
+                            <Setter Property="IsEnabled" Value="False"/>
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding CanWritePassword, Mode=OneWay}" Value="True"/>
+                                        <Condition Binding="{Binding UsePassword, Mode=OneWay}" Value="True"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <MultiDataTrigger.Setters>
+                                        <Setter Property="IsEnabled" Value="True"/>
+                                    </MultiDataTrigger.Setters>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:PasswordBox.Style>
+                </ui:PasswordBox>
+                <ui:Button Grid.Column="1"
+                           Margin="3,0" HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Command="{Binding ResetPasswordCommand, Mode=OneWay}"
+                           Foreground="#686868"
+                           IsEnabled="{Binding UsePassword}">
+                    <ui:Button.Icon>
+                        <ui:ImageIcon Height="16" Source="/Bunny;component/Resources/reset-password.png"/>
+                    </ui:Button.Icon>
+                </ui:Button>
+            </Grid>
+
+            <TextBlock Grid.Row="7" Grid.Column="1"
                        Grid.ColumnSpan="2"
                        Margin="20,0,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Center"
                        d:Text="33fadb5f005c6b050279da0b0aab4790" Foreground="Gray"
                        Text="{Binding AccessId, Mode=OneWay}"
                        TextTrimming="CharacterEllipsis"/>
-            <TextBlock Grid.Row="5" Grid.Column="1"
+            <TextBlock Grid.Row="8" Grid.Column="1"
                        Grid.ColumnSpan="2"
                        Margin="20,-10,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Top"
@@ -135,7 +196,7 @@
                        Text="{Binding Link, Mode=OneWay}"
                        TextDecorations="Underline" TextTrimming="CharacterEllipsis"/>
 
-            <TextBlock Grid.Row="6" Grid.Column="1"
+            <TextBlock Grid.Row="9" Grid.Column="1"
                        Grid.ColumnSpan="2"
                        Margin="20,0,0,0" HorizontalAlignment="Left"
                        VerticalAlignment="Center"
@@ -150,7 +211,8 @@
             <ui:Button Width="90"
                        Margin="3,0"
                        Command="{Binding PublishCommand, Mode=OneWay}"
-                       Content="Publish"/>
+                       Content="Publish"
+                       IsEnabled="{Binding CanPublish, Mode=OneWay}"/>
             <ui:Button Width="90"
                        Margin="3,0"
                        Command="{Binding UnpublishCommand, Mode=OneWay}"

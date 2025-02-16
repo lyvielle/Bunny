@@ -1,8 +1,11 @@
 ﻿using Bunny.Models;
+using Bunny.Shared.Extensions;
+using Bunny.Shared.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Cryptography;
 using System.Windows;
 using Wpf.Ui.Controls;
 
@@ -42,36 +45,69 @@ namespace Bunny.Views {
 
         [ObservableProperty]
         protected bool _ServeMediaMimeType = false;
+
+        [ObservableProperty]
+        protected bool _ServeMediaFileName = true;
+
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(CanPublish))]
+        protected string _Password = string.Empty;
+
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(CanPublish))]
+        protected bool _UsePassword = false;
+
         public bool CanUnpublish {
             get {
                 return SelectedMedia.Media.IsPublished;
             }
         }
 
+        public bool CanPublish {
+            get {
+                return !UsePassword || !CanWritePassword || (CanWritePassword && !string.IsNullOrWhiteSpace(Password));
+            }
+        }
+
+        protected bool _CanWritePassword = false;
+        public bool CanWritePassword {
+            get { return _CanWritePassword; }
+            set {
+                _CanWritePassword = value;
+                OnPropertyChanged(nameof(CanPublish));
+            }
+        }
+
         public bool CanServeMediaMime {
             get {
-                string mimeType = MimeMapper.GetMimeType(Path.GetExtension(SelectedMedia.Media.Name) ?? string.Empty);
+                string mimeType = MimeMapper.GetMimeType(Path.GetExtension(SelectedMedia.Media.FileName) ?? string.Empty);
                 return mimeType.StartsWith("video") || mimeType.StartsWith("image");
             }
         }
 
         public bool MediaUpdated { get; protected set; } = false;
-        public MediaInfo? UpdatedMedia { get; protected set; } = null;
+        public MediaDescriptor? UpdatedMedia { get; protected set; } = null;
 
         public BunnyPublishBox(BunnyConnector connector, BunnyDisplayContent selectedMedia) {
             Connector = connector;
             SelectedMedia = selectedMedia;
 
+            CanWritePassword = !SelectedMedia.Media.IsPasswordProtected;
             if(SelectedMedia.Media.IsPublished) {
                 if(SelectedMedia.Media.PublicAccessStartTime.HasValue) {
                     PublishDateStart = SelectedMedia.Media.PublicAccessStartTime.Value.ToString("d");
                 }
-                
+
                 if(SelectedMedia.Media.PublicAccessEndTime.HasValue) {
                     SelectedDate = SelectedMedia.Media.PublicAccessEndTime.Value;
                 }
 
-                ServeMediaMimeType = SelectedMedia.Media.ServeMediaMimeType;
+                UsePassword = SelectedMedia.Media.IsPasswordProtected;
+                if(!CanWritePassword) {
+                    Password = "//////////";
+                }
+
+                ServeMediaMimeType = SelectedMedia.Media.ServeMimeType;
+                ServeMediaFileName = SelectedMedia.Media.ServeFileName;
+
                 AccessId = SelectedMedia.Media.PublicAccessId ?? "/";
                 Link = "https://cutebunny.io/file?id=" + AccessId;
                 Status = "Published";
@@ -88,7 +124,7 @@ namespace Bunny.Views {
                 if(value.HasValue) {
                     value = value.Value.AddHours(23);
                     value = value.Value.AddMinutes(59);
-                    
+
                     if(value < DateTime.Now) {
                         BunnyMessageBox.ShowDialog(
                             "Error",
@@ -114,13 +150,33 @@ namespace Bunny.Views {
         }
 
         [RelayCommand]
+        protected void ResetPassword() {
+            Password = string.Empty;
+            CanWritePassword = true;
+            OnPropertyChanged(nameof(CanWritePassword));
+        }
+
+        [RelayCommand]
         protected async Task PublishAsync() {
+            if(!CanPublish) {
+                return;
+            }
+
             LoadingStatus = "Publishing file...";
             IsLoading = true;
             try {
                 await Task.Delay(TimeSpan.FromSeconds(1.5));
 
-                BunnyResult<MediaInfo> publishResult = await Connector.PublishMediaAsync(SelectedMedia.Media.Name, SelectedDate, ServeMediaMimeType);
+                PublishInfo publishInfo = new() {
+                    FileName = SelectedMedia.Media.FileName,
+                    AccessEndTime = SelectedDate,
+                    ServeMimeType = ServeMediaMimeType,
+                    ServeFileName = ServeMediaFileName,
+                    IsPasswordProtected = UsePassword,
+                    PasswordHash = CanWritePassword && UsePassword ? passwordBox.Password.ToSHA256Hash() : string.Empty
+                };
+
+                BunnyResult<MediaDescriptor> publishResult = await Connector.PublishMediaAsync(publishInfo);
                 if(publishResult.Success) {
                     UpdatedMedia = publishResult.Result;
                     MediaUpdated = true;
@@ -132,7 +188,7 @@ namespace Bunny.Views {
                 }
 
                 await Dispatcher.InvokeAsync(Cancel);
-            } catch(Exception ex) { 
+            } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 BunnyMessageBox.ShowDialog(
                     "Error",
@@ -151,8 +207,9 @@ namespace Bunny.Views {
             try {
                 await Task.Delay(TimeSpan.FromSeconds(1.5));
 
-                BunnyResult publishResult = await Connector.UnpublishMediaAsync(SelectedMedia.Media.Name);
+                BunnyResult<MediaDescriptor> publishResult = await Connector.UnpublishMediaAsync(SelectedMedia.Media.FileName);
                 if(publishResult.Success) {
+                    UpdatedMedia = publishResult.Result;
                     MediaUpdated = true;
                 } else {
                     BunnyMessageBox.ShowDialog(

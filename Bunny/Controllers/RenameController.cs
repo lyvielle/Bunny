@@ -1,8 +1,10 @@
-﻿using BunnySrv.Models;
+﻿using BunnySrv.Factories;
+using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
     public class RenameController(ILogger<RenameController> logger) : ControllerBase {
@@ -19,7 +21,6 @@ namespace BunnySrv.Controllers {
 
                 BunnyConfig config = BunnyConfig.Load();
                 BunnyFile? file = config.GetFile(fileNameOld);
-
                 if(file == null) {
                     return BadRequest(new { Reason = "Invalid file name provided" });
                 }
@@ -50,7 +51,7 @@ namespace BunnySrv.Controllers {
 
                 config.Save();
 
-                return Ok(MediaInfo.Create(file, accessDescriptor));
+                return Ok(MediaDescriptorFactory.Create(file, accessDescriptor));
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to rename file");
                 return StatusCode(StatusCodes.Status500InternalServerError);

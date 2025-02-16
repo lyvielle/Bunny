@@ -5,63 +5,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace BunnySrv.Models {
-    public class BunnyFile {
-        [JsonInclude]
-        public string FileName { get; set; } = string.Empty;
-        [JsonInclude]
-        public long FileSize { get; set; } = -1;
-        [JsonInclude]
-        public DateTime UploadTime { get; set; } = DateTime.MinValue;
-    }
-
-    public class BunnyAccessDescriptor {
-        [JsonInclude]
-        public string FileName { get; set; } = string.Empty;
-        [JsonInclude]
-        public DateTime? AccessStartTime { get; set; } = null;
-        [JsonInclude]
-        public DateTime? AccessEndTime { get; set; } = null;
-
-        [JsonInclude]
-        public string AccessId { get; set; } = string.Empty;
-
-        [JsonInclude]
-        public bool ServeMediaMimeType { get; set;} = false;
-
-        public static BunnyAccessDescriptor Create(string fileName, DateTime? accessEndTime, bool serveMediaMimeType) {
-            byte[] buffer = SHA256.HashData(Guid.NewGuid().ToByteArray())[..16];
-            string accessId = MediaFileResolver.ByteArrayToString(buffer);
-
-            BunnyConfig config = BunnyConfig.Load();
-            while(config.GetAccessDescriptorByAccessId(accessId) != null) {
-                buffer = SHA256.HashData(Guid.NewGuid().ToByteArray())[..16];
-                accessId = MediaFileResolver.ByteArrayToString(buffer);
-            }
-
-            return new BunnyAccessDescriptor() {
-                FileName = fileName,
-                AccessStartTime = DateTime.Now,
-                AccessEndTime = accessEndTime,
-                AccessId = accessId,
-                ServeMediaMimeType = serveMediaMimeType
-            };
-        }
-
-        [JsonIgnore]
-        public BunnyFile? File {
-            get {
-                return BunnyConfig.Load().GetFile(FileName);
-            }
-        }
-
-        [JsonIgnore]
-        public bool IsExpired {
-            get {
-                return File == null || (AccessEndTime.HasValue && DateTime.Now > AccessEndTime.Value);
-            }
-        }
-    }
-
     public class BunnyConfig {
         private static BunnyConfig? _Instance = null;
         private static readonly object _Lock = new();

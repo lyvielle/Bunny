@@ -6,37 +6,25 @@ using System.Security.Cryptography;
 namespace BunnySrv.Controllers {
     [ApiController]
     [Route("file")]
-    public class PublicDownloadController(ILogger<PublicDownloadController> logger) : ControllerBase {
+    public class PublicDownloadController(ILogger<PublicDownloadController> logger, SecureSessionController sessionController) : ControllerBase {
         private readonly ILogger<PublicDownloadController> _Logger = logger;
+        private readonly SecureSessionController _SessionController = sessionController;
+
         private const int BlockSize = 16; // AES block size in bytes
         private const int SkipBufferSize = 400000; // 4Mb
 
-        [ApiExplorerSettings(IgnoreApi = true)]
-        [NonAction]
-        public string GetIpAddress() {
-            string ipAddress = string.Empty;
-            if(Request.Headers.TryGetValue("X-Real-IP", out var values) && values.Count > 0) {
-                ipAddress = values[0] ?? string.Empty;
-            }
-
-            if(!string.IsNullOrEmpty(ipAddress)) {
-                return ipAddress;
-            }
-
-            if(Request.Headers.TryGetValue("X-Forwarded-For", out values) && values.Count > 0) {
-                ipAddress = values[0] ?? string.Empty;
-            }
-
-            if(!string.IsNullOrEmpty(ipAddress)) {
-                string[] parts = ipAddress.Split(',');
-                if(parts.Length > 0) {
-                    ipAddress = parts[0];
+        [HttpGet("preview/id/{id}")]
+        public async Task<IActionResult> GetPreviewById(string id) {
+            try {
+                if(!TryGetAccessDescriptor(id, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
+                    || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
+                    return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
                 }
-
-                return ipAddress;
+                return await GetPreview(accessDescriptor.FileName);
+            } catch(Exception ex) {
+                _Logger.LogError(ex, "Unable to serve preview of file '{id}'", id);
+                return StatusCode(StatusCodes.Status500InternalServerError);
             }
-
-            return Request?.HttpContext?.Connection?.RemoteIpAddress?.ToString() ?? "User (IP N/A)";
         }
 
         [HttpGet("preview/{fileName}")]
@@ -45,6 +33,10 @@ namespace BunnySrv.Controllers {
                 if(!TryGetAccessDescriptor(fileName, isAccessId: false, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
                     || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
                     return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
+                }
+
+                if(accessDescriptor.IsPasswordProtected) {
+                    return BadRequest(new { Reason = "Requested file is password protected" });
                 }
 
                 string mimeType = MimeMapper.GetMimeType(Path.GetExtension(fileName) ?? string.Empty);
@@ -78,7 +70,7 @@ namespace BunnySrv.Controllers {
                     int contentLength = end - start + 1;
 
                     baseReadStream.Seek(alignedStart, SeekOrigin.Begin);
-
+ 
                     int skipBytes = start - alignedStart;
                     if(skipBytes > 0) {
                         int iterations = (int)Math.Ceiling((double)skipBytes / SkipBufferSize);
@@ -120,7 +112,11 @@ namespace BunnySrv.Controllers {
                     return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
                 }
 
-                _Logger.Log(LogLevel.Information, "{ipAddress} is downloading {fileName} from public link", GetIpAddress(), accessDescriptor.FileName);
+                if(accessDescriptor.IsPasswordProtected) {
+                    return BadRequest(new { Reason = "Requested file is password protected" });
+                }
+
+                _Logger.Log(LogLevel.Information, "{ipAddress} is downloading {fileName} from public link", Request.GetIpAddress() ?? "N/A", accessDescriptor.FileName);
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
 
@@ -143,6 +139,66 @@ namespace BunnySrv.Controllers {
                 return new EmptyResult();
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to download file");
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+
+        [HttpGet("protected/download")]
+        public async Task<ActionResult> GetProtectedDownload([FromQuery(Name = "id")] string accessId) {
+            try {
+                string? sourceAddress = Request.GetIpAddress();
+                if(string.IsNullOrWhiteSpace(sourceAddress)) {
+                    return StatusCode(StatusCodes.Status500InternalServerError, new { Reason = "Unable to detect source address" });
+                }
+
+                string? sessionid = Request.Cookies[Constants.CookieSecureDownloadSessionId];
+                if(string.IsNullOrWhiteSpace(sessionid)) {
+                    return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Invalid session id" });
+                }
+
+                SecureSession<ProtectedDownloadSessionContext>? session = _SessionController.GetSession<ProtectedDownloadSessionContext>(sessionid);
+                if(session == null) {
+                    return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Invalid session id" });
+                }
+
+                if(!TryGetAccessDescriptor(accessId, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
+                    || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
+                    return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
+                }
+
+                if(session.GetValue().MediaAccessId != accessId) {
+                    return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Session id does not allow for download of " + accessId });
+                }
+
+                if(session.GetValue().SourceAddress != sourceAddress) {
+                    return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Session source address does not match up with current address" });
+                }
+
+                _Logger.Log(LogLevel.Information, "{ipAddress} is downloading secure file {fileName} from public link, session validated", sourceAddress, accessDescriptor.FileName);
+
+                using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
+
+                using Aes aes = Aes.Create();
+                aes.Key = Constants.FileKey;
+                aes.IV = Constants.FileIV;
+
+                using ICryptoTransform decryptor = aes.CreateDecryptor();
+                using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
+
+                Response.Cookies.Delete(Constants.CookieSecureDownloadSessionId);
+
+                Response.StatusCode = StatusCodes.Status200OK;
+                Response.ContentType = "application/octet-stream";
+                Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={accessDescriptor.FileName}");
+                Response.Headers.TryAdd("File-Size", accessDescriptor.File!.FileSize.ToString());
+                Response.Headers.TryAdd("File-Name", accessDescriptor.File!.FileName);
+
+                await readStream.CopyToAsync(Response.Body);
+                await Response.CompleteAsync();
+
+                return new EmptyResult();
+            } catch(Exception ex) {
+                _Logger.LogError(ex, "Unable to download protected file");
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }

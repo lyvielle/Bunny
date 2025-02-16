@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Bunny.Shared.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -8,11 +9,11 @@ using System.Text.Json;
 
 namespace Bunny.Models {
     public partial class BunnyConnector : ObservableObject, IDisposable {
-        protected const string BaseUrl = "https://cutebunny.io/"; // CF Proxying
-        protected const string BaseUploadUrl = "https://upload.cutebunny.io/"; // CF DNS-Only
+        //protected const string BaseUrl = "https://cutebunny.io/"; // CF Proxying
+        //protected const string BaseUploadUrl = "https://upload.cutebunny.io/"; // CF DNS-Only
 
-        //protected const string BaseUrl = "http://localhost:49154/";
-        //protected const string BaseUploadUrl = "http://localhost:49154/";
+        protected const string BaseUrl = "http://localhost:49156/";
+        protected const string BaseUploadUrl = "http://localhost:49156/";
         protected const int ChunkSize = 4000000; // 4Mb
 
         [ObservableProperty]
@@ -52,27 +53,27 @@ namespace Bunny.Models {
         /// </summary>
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
-        public async Task<BunnyResult<MediaInfo[]>> GetMediaAsync() {
+        public async Task<BunnyResult<MediaDescriptor[]>> GetMediaAsync() {
             if(!IsConnected) {
                 throw new InvalidOperationException("Connector is not connected!");
             }
 
             try {
-                List<MediaInfo>? mediaInfo = await _HttpClient.GetFromJsonAsync<List<MediaInfo>>("api/read").ConfigureAwait(false);
-                if(mediaInfo == null) {
-                    return new BunnyResult<MediaInfo[]>() {
+                List<MediaDescriptor>? mediaDescriptor = await _HttpClient.GetFromJsonAsync<List<MediaDescriptor>>("api/read").ConfigureAwait(false);
+                if(mediaDescriptor == null) {
+                    return new BunnyResult<MediaDescriptor[]>() {
                         Success = false
                     };
                 }
 
-                return new BunnyResult<MediaInfo[]>() {
-                    Result = [.. mediaInfo],
+                return new BunnyResult<MediaDescriptor[]>() {
+                    Result = [.. mediaDescriptor],
                     Success = true
                 };
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
 
-                return new BunnyResult<MediaInfo[]>() {
+                return new BunnyResult<MediaDescriptor[]>() {
                     Success = false
                 };
             }
@@ -121,18 +122,12 @@ namespace Bunny.Models {
         /// <param name="accessEndTime"></param>
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
-        public async Task<BunnyResult<MediaInfo>> PublishMediaAsync(string mediaName, DateTime? accessEndTime, bool serveMimeType) {
+        public async Task<BunnyResult<MediaDescriptor>> PublishMediaAsync(PublishInfo publishInfo) {
             if(!IsConnected) {
                 throw new InvalidOperationException("Connector is not connected!");
             }
 
             try {
-                PublishInfo publishInfo = new() {
-                    FileName = mediaName,
-                    AccessEndTime = accessEndTime,
-                    ServeMimeType = serveMimeType
-                };
-
                 using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/publish") {
                     Headers = {
                         { "Publish-Info", JsonSerializer.Serialize(publishInfo) }
@@ -141,25 +136,25 @@ namespace Bunny.Models {
 
                 using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
-                    MediaInfo? mediaInfo = await responseMessage.Content.ReadFromJsonAsync<MediaInfo>();
-                    if(mediaInfo == null) {
-                        return new BunnyResult<MediaInfo>() {
+                    MediaDescriptor? mediaDescriptor = await responseMessage.Content.ReadFromJsonAsync<MediaDescriptor>();
+                    if(mediaDescriptor == null) {
+                        return new BunnyResult<MediaDescriptor>() {
                             Success = false
                         };
                     } else {
-                        return new BunnyResult<MediaInfo>() {
+                        return new BunnyResult<MediaDescriptor>() {
                             Success = true,
-                            Result = mediaInfo
+                            Result = mediaDescriptor
                         };
                     }
                 } else {
-                    return new BunnyResult<MediaInfo>() {
+                    return new BunnyResult<MediaDescriptor>() {
                         Success = false
                     };
                 }
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
-                return new BunnyResult<MediaInfo>() {
+                return new BunnyResult<MediaDescriptor>() {
                     Success = false
                 };
             }
@@ -171,7 +166,7 @@ namespace Bunny.Models {
         /// <param name="mediaName"></param>
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
-        public async Task<BunnyResult> UnpublishMediaAsync(string mediaName) {
+        public async Task<BunnyResult<MediaDescriptor>> UnpublishMediaAsync(string mediaName) {
             if(!IsConnected) {
                 throw new InvalidOperationException("Connector is not connected!");
             }
@@ -185,17 +180,25 @@ namespace Bunny.Models {
 
                 using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
-                    return new BunnyResult() {
-                        Success = true
-                    };
+                    MediaDescriptor? mediaDescriptor = await responseMessage.Content.ReadFromJsonAsync<MediaDescriptor>();
+                    if(mediaDescriptor == null) {
+                        return new BunnyResult<MediaDescriptor>() {
+                            Success = false
+                        };
+                    } else {
+                        return new BunnyResult<MediaDescriptor>() {
+                            Success = true,
+                            Result = mediaDescriptor
+                        };
+                    }
                 } else {
-                    return new BunnyResult() {
+                    return new BunnyResult<MediaDescriptor>() {
                         Success = false
                     };
                 }
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
-                return new BunnyResult<MediaInfo>() {
+                return new BunnyResult<MediaDescriptor>() {
                     Success = false
                 };
             }
@@ -204,17 +207,17 @@ namespace Bunny.Models {
         /// <summary>
         /// Downloads a specific media to a specific path
         /// </summary>
-        /// <param name="mediaInfo"></param>
+        /// <param name="mediaDescriptor"></param>
         /// <param name="downloadDestination"></param>
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
-        public BunnyAsyncOperation<DownloadContext> CreateDownloadMediaOperation(MediaInfo mediaInfo, string downloadDestination) {
+        public BunnyAsyncOperation<DownloadContext> CreateDownloadMediaOperation(MediaDescriptor mediaDescriptor, string downloadDestination) {
             if(!IsConnected) {
                 throw new InvalidOperationException("Connector is not connected!");
             }
 
-            DownloadContext downloadContext = new(mediaInfo, new FileInfo(downloadDestination));
-            BunnyAsyncOperation<DownloadContext> asyncOperation = new(downloadContext, DownloadMediaAsyncInternal, mediaInfo.Name);
+            DownloadContext downloadContext = new(mediaDescriptor, new FileInfo(downloadDestination));
+            BunnyAsyncOperation<DownloadContext> asyncOperation = new(downloadContext, DownloadMediaAsyncInternal, mediaDescriptor.FileName);
 
             return asyncOperation;
         }
@@ -225,7 +228,7 @@ namespace Bunny.Models {
             try {
                 using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/download") {
                     Headers = {
-                        { "File-Name", context.DownloadFile.Name }
+                        { "File-Name", context.DownloadFile.FileName }
                     }
                 };
 
@@ -301,13 +304,13 @@ namespace Bunny.Models {
                 throw new InvalidOperationException("Connector is not connected!");
             }
 
-            MediaInfo mediaInfo = new() {
-                Name = fileInfo.Name,
+            MediaDescriptor mediaDescriptor = new() {
+                FileName = fileInfo.Name,
                 FileSize = fileInfo.Length,
                 UploadTime = DateTime.MinValue
             };
 
-            UploadContext uploadContext = new(mediaInfo, fileInfo);
+            UploadContext uploadContext = new(mediaDescriptor, fileInfo);
             BunnyAsyncOperation<UploadContext> asyncOperation = new(uploadContext, UploadMediaAsyncInternal, fileInfo.Name);
             
             return asyncOperation;

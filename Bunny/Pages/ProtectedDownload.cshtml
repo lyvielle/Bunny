@@ -1,0 +1,309 @@
+﻿@page "/file/protected/access"
+@model BunnySrv.Pages.ProtectedDownloadModel
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.Domain - @Model.Id</title>
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+
+    <meta name="title" content="@Model.Domain - @Model.Id" />
+    <meta name="description" content="This file has been published and is available for download." />
+    <meta name="theme-color" content="#f2dafa">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="@Model.Protocol://@Model.Domain/" />
+    <meta property="og:title" content="@Model.Domain - @Model.Id" />
+    <meta property="og:site_name" content="@Model.Domain" />
+
+    <meta property="twitter:url" content="@Model.Protocol://@Model.Domain/" />
+    <meta property="twitter:title" content="@Model.Domain - @Model.Id" />
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --secondary: #2d2d2d;
+            --accent: #7b5eeb;
+            --text: #f0f0f0;
+            --text-muted: rgba(240, 240, 240, 0.7);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--primary);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: radial-gradient(var(--secondary) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            padding: 2rem;
+            margin: auto;
+            text-align: center;
+        }
+
+        .branding {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .file-info {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: var(--secondary);
+            border-radius: 12px;
+        }
+
+        .file-name {
+            font-size: 1.4rem;
+            margin: 0 0 0.5rem 0;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .file-size {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .password-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            background: var(--secondary);
+            border: 2px solid rgba(240, 240, 240, 0.1);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+            .password-input:focus {
+                outline: none;
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(123, 94, 235, 0.2);
+            }
+
+        .download-button {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+            .download-button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                background: var(--secondary);
+            }
+
+            .download-button:hover:not(:disabled) {
+                transform: translateY(-2px);
+            }
+
+        .security-note {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 2rem 0;
+            line-height: 1.6;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .bunny-gif {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 1rem;
+            filter: drop-shadow(0 0 12px rgba(123, 94, 235, 0.1));
+        }
+
+        .progress-container {
+            width: 200px;
+            height: 3px;
+            background: var(--secondary);
+            margin: 2rem auto;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+            .progress-container::after {
+                content: '';
+                position: absolute;
+                width: 40%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
+                animation: loading 1.8s infinite;
+            }
+
+        .help-link {
+            color: rgba(240, 240, 240, 0.6);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            display: inline-block;
+            margin-top: 2rem;
+        }
+
+            .help-link:hover {
+                color: var(--accent);
+            }
+
+        @@keyframes loading {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(250%);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            .file-name {
+                font-size: 1.2rem;
+            }
+
+            .bunny-gif {
+                width: 140px;
+                height: 140px;
+            }
+
+            .branding {
+                font-size: 1rem;
+                top: 1rem;
+                left: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="branding">cutebunny.io</div>
+
+    <div class="container">
+        @if(Model.IsDownloadStarted) {
+            <img src="@Model.Protocol://@Model.Domain/images/bunny-waiting.gif" alt="Download in progress" class="bunny-gif">
+
+            <h1>Download Starting</h1>
+
+            <div class="file-info">
+                @Model.FileName<br>
+                <small>(@Model.FileSize)</small>
+            </div>
+
+            <div class="progress-container"></div>
+
+            <a href="@Model.Protocol://@Model.Domain/file/protected/download?id=@Model.Id" class="help-link">
+                Not starting? Click here
+            </a>
+
+            <script>
+                // Automatically redirects to the file download URL
+                window.onload = function () {
+                    window.location.assign("@Model.Protocol://@Model.Domain/file/protected/download?id=@Model.Id");
+                };
+            </script>
+        } else {
+            <div class="file-info" id="fileNameCard">
+                <p class="file-name">@Model.FileName</p>
+                <p class="file-size">@Model.FileSize</p>
+            </div>
+
+            <div class="password-container">
+                <input type="password" class="password-input" placeholder="Enter access passphrase" name="password" id="passwordInput">
+                <button type="submit" class="download-button" id="downloadBtn" disabled>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                    </svg>
+                    Begin Secure Download
+                </button>
+            </div>
+
+            <p class="security-note" id="securityNotice">
+                🔒 Your passphrase is transmitted securely via HTTPS and immediately hashed.<br>
+                The plaintext password is never stored.
+            </p>
+
+            <script>
+                const passwordInput = document.getElementById('passwordInput');
+                const downloadBtn = document.getElementById('downloadBtn');
+                const downloadStarted = false;
+
+                passwordInput.addEventListener('input', (e) => {
+                    downloadBtn.disabled = e.target.value.length < 1;
+                });
+
+                downloadBtn.addEventListener('click', _ => {
+                    $.post('@Model.Protocol://@Model.Domain/file/protected/createsession?id=@Model.Id', { password: passwordInput.value })
+                        .done((data, status, xhr) => {
+                            if (xhr.status === 200) {
+                                var separator = (window.location.href.indexOf("?") === -1) ? "?" : "&";
+                                window.location.href = window.location.href + separator + "downloadStarted=true";
+                            }
+                        })
+                        .fail((xhr, status, error) => {
+                            if (xhr.status === 403) {
+                                // Highlight the input box in red for incorrect password
+                                document.getElementById('passwordInput').style.borderColor = 'red';
+                                alert('Password incorrect. Please try again.');
+
+                                document.getElementById('passwordInput').focus();
+                            } else if (xhr.status === 500) {
+                                // Show server error message
+                                alert('An error occurred on the server. Please try again later.');
+                            } else {
+                                // Handle other errors
+                                alert('An unexpected error occurred. Please try again.');
+                            }
+                        });
+
+                });
+
+            </script>
+        }
+    </div>
+</body>
+</html>

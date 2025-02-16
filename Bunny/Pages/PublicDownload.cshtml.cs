@@ -20,8 +20,16 @@ namespace BunnySrv.Pages {
                 return MimeType.StartsWith("video");
             }
         }
+        public bool ServeMediaAsImage {
+            get {
+                return MimeType.StartsWith("image");
+            }
+        }
+
+        public bool ServeFileName { get; set; }
 
         public string MimeType { get; set; } = "application/octet-stream";
+        public bool IsPasswordProtected { get; set; } = false;
 
         public void OnGet(string id) {
             Domain = Request.GetDomain();
@@ -66,8 +74,15 @@ namespace BunnySrv.Pages {
                     ServeMediaMimeType = accessDescriptor.ServeMediaMimeType;
                 }
 
-                FileName = accessDescriptor.FileName;
+                IsPasswordProtected = accessDescriptor.IsPasswordProtected;
+
+                ServeFileName = accessDescriptor.ServeFileName;
+                FileName = accessDescriptor.ServeFileName ? accessDescriptor.FileName : accessDescriptor.AccessId;
                 FileSize = $"{Math.Round(fileSize.LargestWholeNumberDecimalValue, 2)} {fileSize.LargestWholeNumberDecimalSymbol}";
+
+                if(IsPasswordProtected) {
+                    Response.Redirect($"{Protocol}://{Domain}/");
+                }
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 StatusCode(StatusCodes.Status500InternalServerError);

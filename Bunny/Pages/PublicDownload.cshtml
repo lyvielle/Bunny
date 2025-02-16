@@ -9,7 +9,9 @@
     <title>@Model.Domain - @Model.FileName</title>
 
     <meta name="title" content="@Model.Domain - @Model.FileName" />
-    <meta name="description" content="This file has been published and is available for download." />
+    @if(!Model.ServeMediaMimeType && !Model.IsPasswordProtected) {
+        <meta name="description" content="This file has been published and is available for download." />
+    }
     <meta name="theme-color" content="#f2dafa">
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -20,12 +22,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="@Model.Protocol://@Model.Domain/" />
     <meta property="og:title" content="@Model.Domain - @Model.FileName" />
-    @if(!Model.ServeMediaMimeType) {
+    @if(!Model.ServeMediaMimeType && !Model.IsPasswordProtected) {
         <meta property="og:description" content="This file has been published and is available for download." />
     }
     <meta property="og:site_name" content="@Model.Domain"/>
 
-    @if(Model.ServeMediaMimeType) {
+    @if(Model.ServeMediaMimeType && (Model.ServeMediaAsVideo || Model.ServeMediaAsImage)) {
         @if(Model.ServeMediaAsVideo) {
             <meta property="og:video" content="/file/preview/@Model.FileName" />
             <meta property="og:type" content="video.episode">
@@ -41,11 +43,11 @@
 
     <meta property="twitter:url" content="@Model.Protocol://@Model.Domain/" />
     <meta property="twitter:title" content="@Model.Domain - @Model.FileName" />
-    @if(!Model.ServeMediaMimeType) {
+    @if(!Model.ServeMediaMimeType && !Model.IsPasswordProtected) {
         <meta property="twitter:description" content="This file has been published and is available for download." />
     }
 
-    @if(Model.ServeMediaMimeType) {
+    @if(Model.ServeMediaMimeType && (Model.ServeMediaAsVideo || Model.ServeMediaAsImage)) {
         @if(Model.ServeMediaAsVideo) {
             <meta name="twitter:card" content="player" />
             <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
@@ -230,52 +232,58 @@
 <body>
     <div class="branding">@Model.Domain</div>
 
-    <div class="container">
-        @if(Model.ServeMediaMimeType) {
-            @if(Model.ServeMediaAsVideo) {
-                <div class="media-container">
-                    <video class="media-content" width="540" height="310" controls><source src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" type="@Model.MimeType" /></video>
+    @if(!Model.IsPasswordProtected) {
+        <div class="container">
+            @if(Model.ServeMediaMimeType) {
+                @if(Model.ServeMediaAsVideo) {
+                    <div class="media-container">
+                        <video class="media-content" width="540" height="310" controls><source src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" type="@Model.MimeType" /></video>
+                    </div>
+                } else {
+                    <div class="media-container">
+                        @if(Model.ServeFileName) {
+                            <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+                        } else {
+                            <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName" />
+                        }
+                    </div>
+                }
+
+                <div class="file-info">
+                    @Model.FileName<br>
+                    <small>(@Model.FileSize)</small>
                 </div>
+
+                <a href="@Model.Protocol://@Model.Domain/file/download?id=@Model.Id" class="download-button">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                    </svg>
+                    Download file
+                </a>
             } else {
-                <div class="media-container">
-                    <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+                <img src="@Model.Protocol://@Model.Domain/images/bunny-waiting.gif" alt="Download in progress" class="bunny-gif">
+
+                <h1>Download Starting</h1>
+
+                <div class="file-info">
+                    @Model.FileName<br>
+                    <small>(@Model.FileSize)</small>
                 </div>
+
+                <div class="progress-container"></div>
+
+                <a href="@Model.Protocol://@Model.Domain/file/download?id=@Model.Id" class="help-link">
+                    Not starting? Click here
+                </a>
+
+                <script>
+                    // Automatically redirects to the file download URL
+                    window.onload = function () {
+                        window.location.assign("@Model.Protocol://@Model.Domain/file/download?id=@Model.Id");
+                    };
+                </script>
             }
-
-            <div class="file-info">
-                @Model.FileName<br>
-                <small>(@Model.FileSize)</small>
-            </div>
-
-            <a href="@Model.Protocol://@Model.Domain/file/download?id=@Model.Id" class="download-button">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
-                </svg>
-                Download file
-            </a>
-        } else {
-            <img src="@Model.Protocol://@Model.Domain/images/bunny-waiting.gif" alt="Download in progress" class="bunny-gif">
-
-            <h1>Download Starting</h1>
-
-            <div class="file-info">
-                @Model.FileName<br>
-                <small>(@Model.FileSize)</small>
-            </div>
-
-            <div class="progress-container"></div>
-
-            <a href="@Model.Protocol://@Model.Domain/file/download?id=@Model.Id" class="help-link">
-                Not starting? Click here
-            </a>
-
-            <script>
-                // Automatically redirects to the file download URL
-                window.onload = function () {
-                    window.location.assign("@Model.Protocol://@Model.Domain/file/download?id=@Model.Id");
-                };
-            </script>
-        }
-    </div>
+        </div>
+    }
 </body>
 </html>

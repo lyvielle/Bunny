@@ -1,4 +1,5 @@
-﻿using ByteSizeLib;
+﻿using Bunny.Shared.Models;
+using ByteSizeLib;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -6,8 +7,8 @@ using System.Text.Json.Serialization;
 
 namespace Bunny.Models {
     public class BunnyFileInfo : INotifyPropertyChanged {
-        [JsonPropertyName("mediaInfo"), JsonInclude]
-        public MediaInfo Media { get; set; } = MediaInfo.Dummy;
+        [JsonPropertyName("mediaDescriptor"), JsonInclude]
+        public MediaDescriptor Media { get; set; } = null!;
 
         protected string _LastLocalPath = string.Empty;
 
@@ -34,7 +35,11 @@ namespace Bunny.Models {
         [JsonIgnore]
         public string FileExtension {
             get {
-                string fileExtension = Path.GetExtension(Media.Name.ToUpper());
+                if(Media == null) {
+                    return string.Empty;
+                }
+
+                string fileExtension = Path.GetExtension(Media.FileName.ToUpper());
                 if(fileExtension.StartsWith('.')) {
                     fileExtension = fileExtension[1..];
                 }
@@ -46,7 +51,7 @@ namespace Bunny.Models {
         [JsonIgnore]
         public string FileSizeHuman {
             get {
-                if(Media.FileSize < 0) {
+                if(Media == null || Media.FileSize < 0) {
                     return "0 bytes";
                 }
 
@@ -58,7 +63,7 @@ namespace Bunny.Models {
         [JsonIgnore]
         public string FileSizeBytes {
             get {
-                if(Media.FileSize < 0) {
+                if(Media == null || Media.FileSize < 0) {
                     return "0 bytes";
                 }
 
@@ -69,6 +74,10 @@ namespace Bunny.Models {
         [JsonIgnore]
         public string UploadDate {
             get {
+                if(Media == null) {
+                    return string.Empty;
+                }
+
                 return $"{Media.UploadTime:g}";
             }
         }
@@ -76,7 +85,7 @@ namespace Bunny.Models {
         [JsonIgnore]
         public string PubliclyAvailableText {
             get {
-                if(Media.IsPublished) {
+                if(Media != null && Media.IsPublished) {
                     if(!Media.PublicAccessEndTime.HasValue) {
                         return "File is publicly available";
                     }

@@ -11,7 +11,7 @@
     <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
     <AssemblyVersion>2025.1.0.6</AssemblyVersion>
     <FileVersion>2025.1.0.6</FileVersion>
-    <Version>2025.1.0.6</Version>
+    <Version>2025.1.0.7</Version>
     <BaseOutputPath></BaseOutputPath>
   </PropertyGroup>
 
@@ -41,6 +41,7 @@
     <None Remove="Resources\my-melody.png" />
     <None Remove="Resources\publish-icon.png" />
     <None Remove="Resources\reload.png" />
+    <None Remove="Resources\reset-password.png" />
     <None Remove="Resources\status-cancel.gif" />
     <None Remove="Resources\status-completed.gif" />
     <None Remove="Resources\status-download.gif" />
@@ -65,6 +66,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Bunny.Shared\Bunny.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Resources\bunny-error.gif" />
     <Resource Include="Resources\bunny-icon.png" />
     <Resource Include="Resources\calendar.png" />
@@ -81,6 +86,7 @@
     <Resource Include="Resources\my-melody.png" />
     <Resource Include="Resources\publish-icon.png" />
     <Resource Include="Resources\reload.png" />
+    <Resource Include="Resources\reset-password.png" />
     <Resource Include="Resources\status-cancel.gif" />
     <Resource Include="Resources\status-completed.gif" />
     <Resource Include="Resources\status-download.gif" />

@@ -16,9 +16,9 @@ namespace Bunny.Views {
 
         public BunnyFileInfoBox(BunnyFileInfo fileInfo) {
             FileInfo = fileInfo;
-            FileTitle = fileInfo.Media.Name.Length > 20 
-                ? fileInfo.Media.Name[..20] + "..."
-                : fileInfo.Media.Name;
+            FileTitle = fileInfo.Media.FileName.Length > 20 
+                ? fileInfo.Media.FileName[..20] + "..."
+                : fileInfo.Media.FileName;
 
             OkCommand = new RelayCommand(Ok);
             OpenLocalFileCommand = new RelayCommand(OpenLocalFile);

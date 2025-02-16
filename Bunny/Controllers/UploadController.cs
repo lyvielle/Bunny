@@ -74,11 +74,19 @@ namespace BunnySrv.Controllers {
                 using ICryptoTransform encryptor = aes.CreateEncryptor();
                 using CryptoStream writeStream = new(baseWriteStream, encryptor, CryptoStreamMode.Write);
 
-                await section.Body.CopyToAsync(writeStream);
+                byte[] buffer = new byte[81920]; // 80KB buffer
+                int bytesRead;
+                while((bytesRead = await section.Body.ReadAsync(buffer)) > 0) {
+                    await writeStream.WriteAsync(buffer.AsMemory(0, bytesRead));
+                }
+                
+                //await section.Body.CopyToAsync(writeStream);
+                await writeStream.FlushFinalBlockAsync();
+
                 writeStream.Clear();
 
                 System.IO.File.Move(tmpPath, mediaPath);
-                
+                 
                 BunnyConfig config = BunnyConfig.Load();
                 config.DeleteFile(fileName); // Make sure file is not in config (legacy cfg data)
                 config.AddFile(new BunnyFile() {

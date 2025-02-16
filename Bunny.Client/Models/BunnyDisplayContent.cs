@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Bunny.Shared.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Bunny.Models {
     public class BunnyDisplayContentComparer : IComparer<BunnyDisplayContent> {
@@ -21,15 +22,15 @@ namespace Bunny.Models {
                 return -1;
             }
 
-            var sorted = (List<string>)[x.Media.Name, y.Media.Name];
+            var sorted = (List<string>)[x.Media.FileName, y.Media.FileName];
             sorted.Sort();
 
-            return sorted[0] == x.Media.Name ? 1 : -1;
+            return sorted[0] == x.Media.FileName ? 1 : -1;
         }
     }
 
-    public partial class BunnyDisplayContent(MediaInfo media, BunnyFileInfo fileInfo) : ObservableObject {
-        public MediaInfo Media { get; } = media;
+    public partial class BunnyDisplayContent(MediaDescriptor media, BunnyFileInfo fileInfo) : ObservableObject {
+        public MediaDescriptor Media { get; } = media;
         public BunnyFileInfo FileInfo { get; } = fileInfo;
 
         public void Refresh() {

@@ -1,4 +1,5 @@
 ﻿using Bunny.Models;
+using Bunny.Shared.Models;
 using Bunny.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -36,7 +37,7 @@ namespace Bunny.ViewModels {
                     }
 
                     if(obj is BunnyDisplayContent displayContent) {
-                        return displayContent.Media.Name.Contains(FilterText, StringComparison.InvariantCultureIgnoreCase);
+                        return displayContent.Media.FileName.Contains(FilterText, StringComparison.InvariantCultureIgnoreCase);
                     }
 
                     return false;
@@ -72,11 +73,11 @@ namespace Bunny.ViewModels {
         }
 
 
-        private BunnyFileInfo GetOrCreateFileInfo(MediaInfo mediaInfo) {
-            BunnyFileInfo? fileInfo = _Config.GetFile(mediaInfo.Name);
+        private BunnyFileInfo GetOrCreateFileInfo(MediaDescriptor mediaDescriptor) {
+            BunnyFileInfo? fileInfo = _Config.GetFile(mediaDescriptor.FileName);
             if(fileInfo == null) {
                 fileInfo = new BunnyFileInfo() {
-                    Media = mediaInfo,
+                    Media = mediaDescriptor,
                     LastDownloadTime = null,
                     LastLocalPath = string.Empty,
                 };
@@ -115,17 +116,17 @@ namespace Bunny.ViewModels {
 
             await _Dispatcher.InvokeAsync(Media.Clear, DispatcherPriority.Send);
 
-            BunnyResult<MediaInfo[]> mediaResult = await _Connector.GetMediaAsync().ConfigureAwait(false);
+            BunnyResult<MediaDescriptor[]> mediaResult = await _Connector.GetMediaAsync().ConfigureAwait(false);
             if(!mediaResult.Success || mediaResult.Result == null) {
                 return false;
             }
 
             List<BunnyDisplayContent> displayContents = [];
-            foreach(MediaInfo mediaInfo in mediaResult.Result) {
-                BunnyFileInfo fileInfo = GetOrCreateFileInfo(mediaInfo);
-                BunnyDisplayContent displayContent = new(mediaInfo, fileInfo);
+            foreach(MediaDescriptor mediaDescriptor in mediaResult.Result) {
+                BunnyFileInfo fileInfo = GetOrCreateFileInfo(mediaDescriptor);
+                BunnyDisplayContent displayContent = new(mediaDescriptor, fileInfo);
 
-                fileInfo.Media = mediaInfo;
+                fileInfo.Media = mediaDescriptor;
 
                 displayContents.Add(displayContent);
             }
@@ -156,10 +157,10 @@ namespace Bunny.ViewModels {
         }
 
         [RelayCommand]
-        protected async Task DownloadMediaAsync(MediaInfo mediaInfo) {
+        protected async Task DownloadMediaAsync(MediaDescriptor mediaDescriptor) {
             SaveFileDialog dialog = new() {
-                FileName = mediaInfo.Name,
-                DefaultExt = Path.GetExtension(mediaInfo.Name)
+                FileName = mediaDescriptor.FileName,
+                DefaultExt = Path.GetExtension(mediaDescriptor.FileName)
             };
 
             if(!string.IsNullOrWhiteSpace(_Config.LastDownloadPath) && Directory.Exists(_Config.LastDownloadPath)) {
@@ -180,7 +181,7 @@ namespace Bunny.ViewModels {
                 File.Delete(dialog.FileName);
             }
 
-            BunnyAsyncOperation operation = _Connector.CreateDownloadMediaOperation(mediaInfo, dialog.FileName);
+            BunnyAsyncOperation operation = _Connector.CreateDownloadMediaOperation(mediaDescriptor, dialog.FileName);
             operation.StatusChanged += OnStatusChanged;
 
             await _Dispatcher.InvokeAsync(() => Operations.Insert(0, operation), DispatcherPriority.Send);
@@ -210,7 +211,7 @@ namespace Bunny.ViewModels {
                 }
 
                 if(statusType == BunnyStatusType.Completed && operation.Context is DownloadContext downloadContext) {
-                    BunnyFileInfo? fileInfo = _Config.GetFile(downloadContext.DownloadFile.Name);
+                    BunnyFileInfo? fileInfo = _Config.GetFile(downloadContext.DownloadFile.FileName);
                     if(fileInfo == null) {
                         fileInfo = new() {
                             Media = downloadContext.DownloadFile,
@@ -229,7 +230,7 @@ namespace Bunny.ViewModels {
 
                     _Config.Save();
 
-                    await _Dispatcher.InvokeAsync(() => Media.FirstOrDefault(x => x.Media.Name == downloadContext.DownloadFile.Name)?.Refresh(), DispatcherPriority.Send);
+                    await _Dispatcher.InvokeAsync(() => Media.FirstOrDefault(x => x.Media.FileName == downloadContext.DownloadFile.FileName)?.Refresh(), DispatcherPriority.Send);
                 }
 
                 await SortMediaAsync();
@@ -265,22 +266,22 @@ namespace Bunny.ViewModels {
         }
 
         [RelayCommand]
-        protected async Task DeleteRemoteMediaAsync(MediaInfo mediaInfo) {
+        protected async Task DeleteRemoteMediaAsync(MediaDescriptor mediaDescriptor) {
             if(BunnyMessageBox.ShowDialog(
                 "Deleting file",
-                $"Are you sure you want to permanently delete '{mediaInfo.Name}' remotely?",
+                $"Are you sure you want to permanently delete '{mediaDescriptor.FileName}' remotely?",
                 BunnyButtons.YesNo) != BunnyButton.Yes) {
                 return;
             }
 
-            if((await _Connector.DeleteMediaAsync(mediaInfo.Name)).Success) {
+            if((await _Connector.DeleteMediaAsync(mediaDescriptor.FileName)).Success) {
                 await _Dispatcher.InvokeAsync(() => {
-                    BunnyDisplayContent? displayContent = Media.FirstOrDefault(x => x.Media.Name == mediaInfo.Name);
+                    BunnyDisplayContent? displayContent = Media.FirstOrDefault(x => x.Media.FileName == mediaDescriptor.FileName);
                     if(displayContent != null) {
                         Media.Remove(displayContent);
                     }
                 }, DispatcherPriority.Send);
-                _Config.DeleteFile(mediaInfo.Name);
+                _Config.DeleteFile(mediaDescriptor.FileName);
                 _Config.Save();
             } else {
                 BunnyMessageBox.ShowDialog("Error", "An error occurred while trying to delete the file.", BunnyButtons.Ok);
@@ -291,7 +292,7 @@ namespace Bunny.ViewModels {
         protected async Task DeleteLocalMediaAsync(BunnyDisplayContent displayContent) {
             if(BunnyMessageBox.ShowDialog(
                 "Deleting file",
-                $"Are you sure you want to delete '{displayContent.Media.Name}' locally?",
+                $"Are you sure you want to delete '{displayContent.Media.FileName}' locally?",
                 BunnyButtons.YesNo) != BunnyButton.Yes) {
                 return;
             }
@@ -333,7 +334,7 @@ namespace Bunny.ViewModels {
             foreach(string fileName in dialog.FileNames) {
                 FileInfo fInfo = new(fileName);
 
-                BunnyDisplayContent? displayContent = Media.FirstOrDefault(x => x.Media.Name == fInfo.Name);
+                BunnyDisplayContent? displayContent = Media.FirstOrDefault(x => x.Media.FileName == fInfo.Name);
                 if(displayContent != null) {
                     BunnyMessageBox.ShowDialog(
                         "Upload file",
@@ -377,7 +378,7 @@ namespace Bunny.ViewModels {
                             continue;
                         }
 
-                        BunnyDisplayContent? displayContent = Media.FirstOrDefault(x => x.Media.Name == fInfo.Name);
+                        BunnyDisplayContent? displayContent = Media.FirstOrDefault(x => x.Media.FileName == fInfo.Name);
                         if(displayContent != null) {
                             BunnyMessageBox.ShowDialog(
                                 "Upload file",
@@ -463,7 +464,7 @@ namespace Bunny.ViewModels {
             if(string.IsNullOrWhiteSpace(displayContent.Media.PublicAccessId)) {
                 BunnyMessageBox.ShowDialog(
                     "Error", 
-                    $"Missing public access id for file '{displayContent.Media.Name}'", 
+                    $"Missing public access id for file '{displayContent.Media.FileName}'", 
                     BunnyButtons.Ok);
                 return;
             }
@@ -471,7 +472,7 @@ namespace Bunny.ViewModels {
             if(displayContent.Media.PublicAccessEndTime.HasValue && displayContent.Media.PublicAccessEndTime.Value < DateTime.Now) {
                 BunnyMessageBox.ShowDialog(
                     "Link expired", 
-                    $"The public link for the file '{displayContent.Media.Name}' expired on {displayContent.Media.PublicAccessEndTime.Value:g}", 
+                    $"The public link for the file '{displayContent.Media.FileName}' expired on {displayContent.Media.PublicAccessEndTime.Value:g}", 
                     BunnyButtons.Ok);
                 displayContent.Media.IsPublished = false;
                 displayContent.Media.PublicAccessId = null;
@@ -480,7 +481,11 @@ namespace Bunny.ViewModels {
                 return;
             }
 
-            Clipboard.SetText($"https://cutebunny.io/file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+            if(displayContent.Media.IsPasswordProtected) {
+                Clipboard.SetText($"https://cutebunny.io/file/protected/access?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+            } else {
+                Clipboard.SetText($"https://cutebunny.io/file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+            }
         }
 
         [RelayCommand]
@@ -489,13 +494,8 @@ namespace Bunny.ViewModels {
             publishDialogue.ShowDialog();
 
             if(publishDialogue.MediaUpdated && publishDialogue.UpdatedMedia != null) {
-                BunnyFileInfo fileInfo = _Config.GetFile(displayContent.Media.Name)!;
-
-                fileInfo.Media.IsPublished = displayContent.Media.IsPublished = publishDialogue.UpdatedMedia.IsPublished;
-                fileInfo.Media.PublicAccessStartTime = displayContent.Media.PublicAccessStartTime = publishDialogue.UpdatedMedia.PublicAccessStartTime;
-                fileInfo.Media.PublicAccessEndTime = displayContent.Media.PublicAccessEndTime = publishDialogue.UpdatedMedia.PublicAccessEndTime;
-                fileInfo.Media.PublicAccessId = displayContent.Media.PublicAccessId = publishDialogue.UpdatedMedia.PublicAccessId;
-                fileInfo.Media.ServeMediaMimeType = displayContent.Media.ServeMediaMimeType = publishDialogue.UpdatedMedia.ServeMediaMimeType;
+                BunnyFileInfo fileInfo = _Config.GetFile(displayContent.Media.FileName)!;
+                publishDialogue.UpdatedMedia.CopyTo(displayContent.Media).CopyTo(fileInfo.Media);
 
                 _Config.AddOrOverwriteFile(fileInfo);
                 _Config.Save();
@@ -513,14 +513,10 @@ namespace Bunny.ViewModels {
                 return;
             }
 
-            BunnyResult unpublishResult = await _Connector.UnpublishMediaAsync(displayContent.Media.Name);
-            if(unpublishResult.Success) {
-                BunnyFileInfo fileInfo = _Config.GetFile(displayContent.Media.Name)!;
-
-                fileInfo.Media.IsPublished = displayContent.Media.IsPublished = false;
-                fileInfo.Media.PublicAccessStartTime = displayContent.Media.PublicAccessStartTime = null;
-                fileInfo.Media.PublicAccessEndTime = displayContent.Media.PublicAccessEndTime = null;
-                fileInfo.Media.PublicAccessId = displayContent.Media.PublicAccessId = null;
+            BunnyResult<MediaDescriptor> unpublishResult = await _Connector.UnpublishMediaAsync(displayContent.Media.FileName);
+            if(unpublishResult.Success && unpublishResult.Result != null) {
+                BunnyFileInfo fileInfo = _Config.GetFile(displayContent.Media.FileName)!;
+                unpublishResult.Result.CopyTo(displayContent.Media).CopyTo(fileInfo.Media);
 
                 _Config.AddOrOverwriteFile(fileInfo);
                 _Config.Save();
@@ -535,8 +531,8 @@ namespace Bunny.ViewModels {
         }
 
         [RelayCommand]
-        protected void OpenFileInfo(MediaInfo mediaInfo) {
-            BunnyFileInfo fileInfo = GetOrCreateFileInfo(mediaInfo);
+        protected void OpenFileInfo(MediaDescriptor mediaDescriptor) {
+            BunnyFileInfo fileInfo = GetOrCreateFileInfo(mediaDescriptor);
             BunnyFileInfoBox infoDialog = new(fileInfo);
 
             infoDialog.ShowDialog();

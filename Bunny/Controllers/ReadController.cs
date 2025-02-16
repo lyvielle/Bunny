@@ -1,8 +1,11 @@
-﻿using BunnySrv.Models;
+﻿using Bunny.Shared.Models;
+using BunnySrv.Factories;
+using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
     public class ReadController(ILogger<ReadController> logger) : ControllerBase {
@@ -17,21 +20,20 @@ namespace BunnySrv.Controllers {
 
                 using MediaFileResolver mediaResolver = new();
 
-                List<MediaInfo> clearNames = [];
+                List<MediaDescriptor> clearNames = [];
                 foreach(string filePath in Directory.GetFiles(Constants.MediaBasePath)) {
                     try {
                         string fileName = mediaResolver.ResolveEncryptedFileName(filePath);
                         
                         BunnyConfig config = BunnyConfig.Load();
                         BunnyFile? file = config.GetFile(fileName);
-
                         if(file == null) {
                             continue;
                         }
 
                         BunnyAccessDescriptor? accessDescriptor = config.GetAccessDescriptorByFileName(file.FileName);
 
-                        clearNames.Add(MediaInfo.Create(file, accessDescriptor));
+                        clearNames.Add(MediaDescriptorFactory.Create(file, accessDescriptor));
                     } catch(Exception ex) {
                         _Logger.LogWarning(ex, "Cannot resolve file name '{filePath}'", filePath);
                     }

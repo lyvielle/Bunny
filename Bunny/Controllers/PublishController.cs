@@ -1,8 +1,11 @@
-﻿using BunnySrv.Models;
+﻿using Bunny.Shared.Models;
+using BunnySrv.Factories;
+using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
     public class PublishController(ILogger<PublishController> logger) : ControllerBase {
@@ -24,9 +27,16 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Invalid file name provided" });
                 }
 
-                BunnyAccessDescriptor accessDescriptor = BunnyAccessDescriptor.Create(publishInfo.FileName, publishInfo.AccessEndTime, publishInfo.ServeMimeType);
-
                 BunnyAccessDescriptor? oldAccessDescriptor = config.GetAccessDescriptorByFileName(publishInfo.FileName);
+
+                if(!BunnyAccessDescriptorFactory.TryCreate(publishInfo, out BunnyAccessDescriptor accessDescriptor, oldAccessDescriptor?.AccessId, oldAccessDescriptor?.PasswordHash)) {
+                    if(accessDescriptor.IsPasswordProtected != publishInfo.IsPasswordProtected) {
+                        return BadRequest(new { Reason = "Password hash is not a SHA-256 hash!" });
+                    } else {
+                        return StatusCode(StatusCodes.Status500InternalServerError);
+                    }
+                }
+
                 if(oldAccessDescriptor != null) {
                     accessDescriptor.AccessStartTime = oldAccessDescriptor.AccessStartTime;
                     accessDescriptor.AccessId = accessDescriptor.AccessId;
@@ -37,7 +47,7 @@ namespace BunnySrv.Controllers {
 
                 config.Save();
 
-                return Ok(MediaInfo.Create(file, accessDescriptor));
+                return Ok(MediaDescriptorFactory.Create(file, accessDescriptor));
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to publish file");
                 return StatusCode(StatusCodes.Status500InternalServerError);

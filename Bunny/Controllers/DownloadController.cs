@@ -25,6 +25,9 @@ namespace BunnySrv.Controllers {
 
                 BunnyConfig config = BunnyConfig.Load();
                 BunnyFile? file = config.GetFile(fileName);
+                if(file == null) {
+                    return BadRequest(new { Reason = "File not found" });
+                }
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(filePath);
 
@@ -37,11 +40,10 @@ namespace BunnySrv.Controllers {
 
                 Response.StatusCode = StatusCodes.Status200OK;
                 Response.ContentType = "application/octet-stream";
+                Response.Headers.TryAdd("Content-Length", file.FileSize.ToString());
                 Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={fileName}");
-                if(file != null) {
-                    Response.Headers.TryAdd("File-Size", file.FileSize.ToString());
-                    Response.Headers.TryAdd("File-Name", file.FileName);
-                }
+                Response.Headers.TryAdd("File-Size", file.FileSize.ToString());
+                Response.Headers.TryAdd("File-Name", file.FileName);
 
                 await readStream.CopyToAsync(Response.Body);
                 await Response.CompleteAsync();

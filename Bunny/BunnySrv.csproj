@@ -9,6 +9,10 @@
     <Version>1.1.5</Version>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
   <ItemGroup>
     <Compile Remove="content\**" />
     <Compile Remove="keys\**" />
@@ -23,6 +27,7 @@
   <ItemGroup>
     <PackageReference Include="ByteSize" Version="2.1.2" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
+    <PackageReference Include="NReco.Logging.File" Version="1.2.2" />
   </ItemGroup>
 
   <ItemGroup>

@@ -482,9 +482,9 @@ namespace Bunny.ViewModels {
             }
 
             if(displayContent.Media.IsPasswordProtected) {
-                Clipboard.SetText($"https://cutebunny.io/file/protected/access?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+                Clipboard.SetText($"{Constants.BaseUrl}file/protected/access?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
             } else {
-                Clipboard.SetText($"https://cutebunny.io/file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+                Clipboard.SetText($"{Constants.BaseUrl}file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
             }
         }
 

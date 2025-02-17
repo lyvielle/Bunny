@@ -84,7 +84,8 @@ namespace BunnySrv.Controllers {
                     }
 
                     Response.StatusCode = StatusCodes.Status206PartialContent;
-                    Response.ContentType = mimeType; 
+                    Response.ContentType = mimeType;
+                    Response.Headers.TryAdd("Content-Length", totalLength.ToString());
                     Response.Headers.Append("Content-Range", $"bytes {start}-{end}/{totalLength}");
                     Response.Headers.Append("Accept-Ranges", "bytes");
 
@@ -92,6 +93,7 @@ namespace BunnySrv.Controllers {
                 } else {
                     Response.StatusCode = StatusCodes.Status200OK;
                     Response.ContentType = mimeType;
+                    Response.Headers.TryAdd("Content-Length", accessDescriptor.File.FileSize.ToString());
                     Response.Headers.Append("Accept-Ranges", "bytes");
 
                     await readStream.CopyToAsync(Response.Body);
@@ -129,6 +131,7 @@ namespace BunnySrv.Controllers {
 
                 Response.StatusCode = StatusCodes.Status200OK;
                 Response.ContentType = "application/octet-stream";
+                Response.Headers.TryAdd("Content-Length", accessDescriptor.File.FileSize.ToString());
                 Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={accessDescriptor.FileName}");
                 Response.Headers.TryAdd("File-Size", accessDescriptor.File!.FileSize.ToString());
                 Response.Headers.TryAdd("File-Name", accessDescriptor.File!.FileName);
@@ -189,6 +192,7 @@ namespace BunnySrv.Controllers {
 
                 Response.StatusCode = StatusCodes.Status200OK;
                 Response.ContentType = "application/octet-stream";
+                Response.Headers.TryAdd("Content-Length", accessDescriptor.File.FileSize.ToString());
                 Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={accessDescriptor.FileName}");
                 Response.Headers.TryAdd("File-Size", accessDescriptor.File!.FileSize.ToString());
                 Response.Headers.TryAdd("File-Name", accessDescriptor.File!.FileName);

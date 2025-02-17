@@ -28,6 +28,13 @@ namespace Bunny {
             try {
                 await Task.Delay(TimeSpan.FromSeconds(2)); // bunny loading appreciation
 
+#if DEBUG
+                BunnyMessageBox.ShowDialog(
+                    title: "Ready to connect?",
+                    description: "Waiting for developer input to attempt server connection.",
+                    buttons: BunnyButtons.Ok);
+#endif
+
                 bool isConnected = await _Connector.ConnectAsync();
                 await _Dispatcher.InvokeAsync(() => IsConnected = isConnected);
 

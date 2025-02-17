@@ -1,4 +1,5 @@
 using BunnySrv.Models;
+using NReco.Logging.File;
 
 namespace BunnySrv {
     public class Program {
@@ -15,6 +16,13 @@ namespace BunnySrv {
             builder.Services.AddControllers();
             builder.Services.AddRazorPages();
             builder.Services.AddSingleton(_ => new SecureSessionController());
+            builder.Services.AddLogging(static loggingBuilder => {
+                loggingBuilder.AddFile("bunnysrv_{0:yyyy}-{0:MM}-{0:dd}.log", static fileLoggerOpts => {
+                    fileLoggerOpts.FormatLogFileName = static fName => {
+                        return string.Format(fName, DateTime.UtcNow);
+                    };
+                });
+            });
 
             var app = builder.Build();
 

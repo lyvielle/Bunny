@@ -29,13 +29,25 @@
 
     @if(Model.ServeMediaMimeType && (Model.ServeMediaAsVideo || Model.ServeMediaAsImage)) {
         @if(Model.ServeMediaAsVideo) {
-            <meta property="og:video" content="/file/preview/@Model.FileName" />
+            @if(Model.ServeFileName) {
+                <meta property="og:video" content="/file/preview/@Model.FileName" />
+            } else {
+                <meta property="og:video" content="/file/preview/id/@Model.FileName" />
+            }
             <meta property="og:type" content="video.episode">
         } else {
-            <meta property="og:image" content="/file/preview/@Model.FileName" />
+            @if(Model.ServeFileName) {
+                <meta property="og:image" content="/file/preview/@Model.FileName" />
+            } else {
+                <meta property="og:image" content="/file/preview/id/@Model.FileName" />
+            }
         }
 
-        <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName">
+        @if(Model.ServeFileName) {
+            <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName">
+        } else {
+            <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName">
+        }
     } else {
         <meta property="og:image" content="/images/bunny-banner-slim.jpg" />
         <meta property="og:url" content="@Model.Protocol://@Model.Domain/file?id=@Model.Id">
@@ -50,10 +62,18 @@
     @if(Model.ServeMediaMimeType && (Model.ServeMediaAsVideo || Model.ServeMediaAsImage)) {
         @if(Model.ServeMediaAsVideo) {
             <meta name="twitter:card" content="player" />
-            <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+            @if(Model.ServeFileName) {
+                <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+            } else {
+                <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName" />
+            }
         } else {
             <meta property="twitter:card" content="summary_large_image" />
-            <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+            @if(Model.ServeFileName) {
+                <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+            } else {
+                <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName" />
+            }
         }
     } else {
         <meta property="twitter:card" content="summary_large_image" />

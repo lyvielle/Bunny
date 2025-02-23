@@ -1,4 +1,5 @@
 ﻿using Bunny.Shared.Models;
+using Bunny.Shared.Requests;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -7,7 +8,8 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace Bunny.Models {
+namespace Bunny.Models
+{
     public partial class BunnyConnector : ObservableObject, IDisposable {
         protected const int ChunkSize = 4000000; // 4Mb
 
@@ -117,7 +119,7 @@ namespace Bunny.Models {
         /// <param name="accessEndTime"></param>
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
-        public async Task<BunnyResult<MediaDescriptor>> PublishMediaAsync(PublishInfo publishInfo) {
+        public async Task<BunnyResult<MediaDescriptor>> PublishMediaAsync(PublishInfoContent publishInfo) {
             if(!IsConnected) {
                 throw new InvalidOperationException("Connector is not connected!");
             }

@@ -1,12 +1,9 @@
-﻿using BunnySrv.Utility;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
+﻿using Bunny.Shared.Extensions;
 using System.Text.Json.Serialization;
 
 namespace BunnySrv.Models {
-    public class BunnyConfig {
-        private static BunnyConfig? _Instance = null;
+    public class BunnyConfig : IConfig {
+        private static readonly ConfigLoader<BunnyConfig> _Loader = new("bunny.cfg") { IsEncrypted = true };
         private static readonly object _Lock = new();
 
         [JsonInclude]
@@ -16,34 +13,17 @@ namespace BunnySrv.Models {
 
         public static BunnyConfig Load() {
             lock(_Lock) {
-                if(_Instance != null) {
-                    return _Instance;
-                }
-
-                MediaFileResolver.EnsurePathExists(Constants.ConfigBasePath);
-                string configPath = Path.Combine(Constants.ConfigBasePath, "bunny.cfg");
-
-                if(File.Exists(configPath)) {
-                    using Aes aes = Aes.Create();
-                    aes.Key = Constants.FileKey;
-                    aes.IV = Constants.FileIV;
-
-                    byte[] cfgBytes = File.ReadAllBytes(configPath);
-                    cfgBytes = aes.DecryptCbc(cfgBytes, aes.IV);
-
-                    string cfgJson = Encoding.UTF8.GetString(cfgBytes);
-                    
-                    _Instance = JsonSerializer.Deserialize<BunnyConfig>(cfgJson) ?? new BunnyConfig();
-                    _Instance.TryCleanConfig();
-
-                    return _Instance;
-                } else {
-                    return _Instance ??= new BunnyConfig();
-                }
+                return _Loader.LoadConfig();
             }
         }
 
-        private void TryCleanConfig() {
+        public void Save() {
+            lock(_Lock) {
+                _Loader.SaveConfig();
+            }
+        }
+
+        public void TryCleanConfig() {
             try {
                 foreach(BunnyAccessDescriptor? accessDescriptor in AccessDescriptors.Where(x => x.IsExpired).ToList()) {
                     if(accessDescriptor == null) {
@@ -53,25 +33,6 @@ namespace BunnySrv.Models {
                     AccessDescriptors.Remove(accessDescriptor);
                 }
             } catch(Exception) { }
-        }
-
-        public void Save() {
-            lock(_Lock) {
-                TryCleanConfig();
-
-                MediaFileResolver.EnsurePathExists(Constants.ConfigBasePath);
-                string configPath = Path.Combine(Constants.ConfigBasePath, "bunny.cfg");
-
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.FileKey;
-                aes.IV = Constants.FileIV;
-
-                string cfgJson = JsonSerializer.Serialize(this);
-                byte[] cfgBytes = Encoding.UTF8.GetBytes(cfgJson);
-                cfgBytes = aes.EncryptCbc(cfgBytes, aes.IV);
-
-                File.WriteAllBytes(configPath, cfgBytes);
-            }
         }
 
         public BunnyFile? GetFile(string fileName) {
@@ -94,12 +55,9 @@ namespace BunnySrv.Models {
 
         public void AddFile(BunnyFile file) {
             lock(_Lock) {
-                BunnyFile? tmpFile = Files.FirstOrDefault(x => x.FileName == file.FileName);
-                if(tmpFile != null) {
+                if(!Files.TryAdd(file, failCondition: x => x.FileName == file.FileName)) {
                     throw new Exception($"File '{file.FileName}' already exists in the configuration!");
                 }
-
-                Files.Add(file);
             }
         }
 

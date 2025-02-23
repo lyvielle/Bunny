@@ -1,5 +1,4 @@
 ﻿using Bunny.Shared.Extensions;
-using BunnySrv.Utility;
 using System.Diagnostics;
 
 namespace BunnySrv.Models {
@@ -87,11 +86,39 @@ namespace BunnySrv.Models {
             }
         }
 
+        public SecureSession CreateSession(bool singleResolve, TimeSpan sessionTime) {
+            lock(_Lock) {
+                SecureSession session = new() {
+                    SessionId = GenerateSessionId(),
+                    SingleResolve = singleResolve,
+                    AliveTime = sessionTime
+                };
+
+                _Sessions.Add(session);
+                return session;
+            }
+        }
+
         public SecureSession<T> CreateSession<T>(T value, bool singleResolve) {
             lock(_Lock) {
                 SecureSession<T> session = new() {
                     SessionId = GenerateSessionId(),
                     SingleResolve = singleResolve,
+                };
+
+                session.SetValue(value);
+
+                _Sessions.Add(session);
+                return session;
+            }
+        }
+
+        public SecureSession<T> CreateSession<T>(T value, bool singleResolve, TimeSpan sessionTime) {
+            lock(_Lock) {
+                SecureSession<T> session = new() {
+                    SessionId = GenerateSessionId(),
+                    SingleResolve = singleResolve,
+                    AliveTime = sessionTime
                 };
 
                 session.SetValue(value);
@@ -121,6 +148,23 @@ namespace BunnySrv.Models {
         public SecureSession<T>? GetSession<T>(string sessionId) {
             lock(_Lock) {
                 SecureSession<T>? session = (SecureSession<T>?)_Sessions.FirstOrDefault(x => x.SessionId == sessionId);
+                if(session != null) {
+                    if(session.SingleResolve || session.IsExpired) {
+                        _Sessions.Remove(session);
+                    }
+
+                    if(!session.IsExpired) {
+                        session.ResolveCount++;
+                    }
+                }
+
+                return session != null && !session.IsExpired ? session : null;
+            }
+        }
+
+        public SecureSession<T>? GetSession<T>(Predicate<SecureSession<T>> selector) {
+            lock(_Lock) {
+                SecureSession<T>? session = _Sessions.OfType<SecureSession<T>>().FirstOrDefault(x => selector(x));
                 if(session != null) {
                     if(session.SingleResolve || session.IsExpired) {
                         _Sessions.Remove(session);

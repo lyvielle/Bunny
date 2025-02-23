@@ -1,4 +1,7 @@
-﻿namespace BunnySrv.Models {
+﻿using Bunny.Shared;
+using System.Text.Json;
+
+namespace BunnySrv.Models {
     public static class RequestExtensions {
         public static string GetDomain(this HttpRequest request) {
             if(!request.Host.HasValue) {
@@ -40,6 +43,46 @@
             }
 
             return request?.HttpContext?.Connection?.RemoteIpAddress?.ToString();
+        }
+
+        public static T GetHeaderJsonContent<T>(this HttpRequest request, string headerName) {
+            return JsonSerializer.Deserialize<T>(request.Headers[headerName][0]!)!;
+        }
+
+        public static bool ValidateAuthorizationToken(this HttpRequest request, SecureSessionController sessionController, out UserSession userSession) {
+            userSession = null!;
+            try {
+                string? authToken = request.Headers[HeaderNames.AuthToken].FirstOrDefault();
+                if(string.IsNullOrWhiteSpace(authToken)) {
+                    return false;
+                }
+
+                SecureSession<UserSession>? session = sessionController.GetSession<UserSession>(authToken);
+                if(session == null) {
+                    return false;
+                }
+
+                if(session.IsExpired) {
+                    return false;
+                }
+
+                userSession = session.GetValue();
+                if(!userSession.License.IsValid) {
+                    return false;
+                }
+
+                if(userSession.User.Blocked) {
+                    return false;
+                }
+
+                if(request.GetIpAddress() != userSession.SourceAddress) {
+                    return false;
+                }
+
+                return true;
+            } catch(Exception) { }
+
+            return false;
         }
     }
 }

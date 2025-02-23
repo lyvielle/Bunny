@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using BunnySrv.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
-    public class PingController() : ControllerBase {
+    public class PingController(SecureSessionController sessionController) : ControllerBase {
+        private readonly SecureSessionController _SessionController = sessionController;
+
         [HttpGet]
-        public ActionResult Get([FromHeader(Name = "Auth-Token")] string authToken) {
-            if(authToken == Constants.UserKey) {
+        public ActionResult Get() {
+            if(Request.ValidateAuthorizationToken(_SessionController, out _)) {
                 return Ok();
             } else {
                 return StatusCode(StatusCodes.Status403Forbidden);

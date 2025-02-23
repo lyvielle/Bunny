@@ -4,19 +4,21 @@ using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
-    public class ReadController(ILogger<ReadController> logger) : ControllerBase {
+    public class ReadController(ILogger<ReadController> logger, SecureSessionController sessionController) : ControllerBase {
         private readonly ILogger<ReadController> _Logger = logger;
+        private readonly SecureSessionController _SessionController = sessionController;
 
         [HttpGet]
-        public ActionResult Get([FromHeader(Name = "Auth-Token")] string authToken) {
+        public ActionResult Get() {
             try {
-                if(authToken != Constants.UserKey) {
+                if(!Request.ValidateAuthorizationToken(_SessionController, out UserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
+
+                _Logger.LogInformation("User '{username}' reading file list from '{ipAddress}'", authSession.User.Username, authSession.SourceAddress);
 
                 using MediaFileResolver mediaResolver = new();
 
@@ -41,7 +43,7 @@ namespace BunnySrv.Controllers
 
                 return Ok(clearNames);
             } catch(Exception ex) {
-                _Logger.LogError(ex, "Unable to list files");
+                _Logger.LogError(ex, "Unable to read file list");
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }

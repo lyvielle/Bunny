@@ -8,18 +8,23 @@ using System.Security.Cryptography;
 namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
-    public class UploadController(ILogger<UploadController> logger) : ControllerBase {
+    public class UploadController(ILogger<UploadController> logger, SecureSessionController sessionController) : ControllerBase {
         private readonly ILogger<UploadController> _Logger = logger;
+        private readonly SecureSessionController _SessionController = sessionController;
 
         [HttpPost]
         [DisableFormValueModelBinding]
         [RequestSizeLimit(214_748_364_800)]
         [RequestFormLimits(MultipartBodyLengthLimit = 214_748_364_800, ValueLengthLimit = int.MaxValue)]
-        public async Task<IActionResult> Post([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "File-Size")] string fileSizeStr) {
+        public async Task<IActionResult> Post([FromHeader(Name = "File-Size")] string fileSizeStr) {
             string tmpPath = string.Empty;
             string mediaPath = string.Empty;
 
             try {
+                if(!Request.ValidateAuthorizationToken(_SessionController, out UserSession authSession)) {
+                    return StatusCode(StatusCodes.Status403Forbidden);
+                }
+
                 if(!MultipartRequestHelper.IsMultipartContentType(Request.ContentType)) {
                     return BadRequest(new { Reason = "Not a multipart request" });
                 }
@@ -49,10 +54,6 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Cannot parse File-Size header value" });
                 }
 
-                if(authToken != Constants.UserKey) {
-                    return StatusCode(StatusCodes.Status403Forbidden);
-                }
-
                 MediaFileResolver.EnsurePathExists(Constants.TmpBasePath);
 
                 using MediaFileResolver mediaResolver = new();
@@ -64,6 +65,8 @@ namespace BunnySrv.Controllers {
                 if(System.IO.File.Exists(mediaPath)) {
                     return BadRequest(new { Reason = "A file with the same name is already uploaded!" });
                 }
+
+                _Logger.LogInformation("User '{username}' is uploading file '{fileName}' (size: {fileSize} bytes)", authSession.User.Username, fileName, fileSizeStr);
 
                 using FileStream baseWriteStream = System.IO.File.Create(tmpPath);
 
@@ -82,7 +85,6 @@ namespace BunnySrv.Controllers {
                 
                 //await section.Body.CopyToAsync(writeStream);
                 await writeStream.FlushFinalBlockAsync();
-
                 writeStream.Clear();
 
                 System.IO.File.Move(tmpPath, mediaPath);
@@ -95,6 +97,8 @@ namespace BunnySrv.Controllers {
                     UploadTime = DateTime.Now
                 });
                 config.Save();
+
+                _Logger.LogInformation("User '{username}' finished uploading file '{fileName}' (size: {fileSize} bytes)", authSession.User.Username, fileName, fileSizeStr);
 
                 return Ok();
             } catch(Exception ex) {

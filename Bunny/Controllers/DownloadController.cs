@@ -1,4 +1,5 @@
-﻿using BunnySrv.Models;
+﻿using Bunny.Shared;
+using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
@@ -6,13 +7,14 @@ using System.Security.Cryptography;
 namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
-    public class DownloadController(ILogger<DownloadController> logger) : ControllerBase {
+    public class DownloadController(ILogger<DownloadController> logger, SecureSessionController sessionController) : ControllerBase {
         private readonly ILogger<DownloadController> _Logger = logger;
+        private readonly SecureSessionController _SessionController = sessionController;
 
         [HttpGet]
-        public async Task<ActionResult> Get([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "File-Name")] string fileName) {
+        public async Task<ActionResult> Get([FromHeader(Name = HeaderNames.FileName)] string fileName) {
             try {
-                if(authToken != Constants.UserKey) {
+                if(!Request.ValidateAuthorizationToken(_SessionController, out UserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
 
@@ -44,6 +46,8 @@ namespace BunnySrv.Controllers {
                 Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={fileName}");
                 Response.Headers.TryAdd("File-Size", file.FileSize.ToString());
                 Response.Headers.TryAdd("File-Name", file.FileName);
+
+                _Logger.LogInformation("User '{username}' downloading '{fileName}' from '{ipAddress}'", authSession.User.Username, file.FileName, authSession.SourceAddress);
 
                 await readStream.CopyToAsync(Response.Body);
                 await Response.CompleteAsync();

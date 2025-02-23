@@ -1,10 +1,10 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Bunny.Shared.Models {
+namespace Bunny.Shared.Requests {
     /// <summary>
     /// Contains JSON data intended to request publishing a file to the server
     /// </summary>
-    public class PublishInfo {
+    public class PublishInfoContent {
         [JsonInclude, JsonPropertyName("fileName")]
         public string FileName { get; set; } = string.Empty;
         [JsonInclude, JsonPropertyName("accessStartTime")]

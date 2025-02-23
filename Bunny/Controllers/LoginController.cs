@@ -1,0 +1,66 @@
+﻿using Bunny.Shared;
+using Bunny.Shared.Requests;
+using Bunny.Shared.Responses;
+using BunnySrv.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BunnySrv.Controllers {
+    [ApiController]
+    [Route("api/license/[controller]")]
+    public class LoginController(ILogger<LoginController> logger, SecureSessionController sessionController) : ControllerBase {
+        private readonly ILogger<LoginController> _Logger = logger;
+        private readonly SecureSessionController _SessionController = sessionController;
+
+        [HttpGet]
+        public IActionResult Get([FromHeader(Name = HeaderNames.ContentNames.LoginContent)] LoginRequestContent loginContent) {
+            string sourceAddress = Request.GetIpAddress() ?? "N/A";
+            try {
+                if(sourceAddress == "N/A") {
+                    return BadRequest(new { Reason = "Unable to detect source address" });
+                }
+
+                loginContent = Request.GetHeaderJsonContent<LoginRequestContent>(HeaderNames.ContentNames.LoginContent);
+
+                BunnyLicense? license = BunnyLicenseConfig.Load().GetLicense(loginContent.LicenseId);
+                if(license == null) {
+                    return BadRequest(new { Reason = "License id is invalid" });
+                }
+
+                if(!license.IsAssigned) {
+                    return BadRequest(new { Reason = "License is not assigned to an user" });
+                }
+
+                if(license.IsExpired) {
+                    return BadRequest(new { Reason = "License is expired" });
+                }
+
+                if(!license.IsValid) {
+                    return BadRequest(new { Reason = "Provided license is temporarily unavailable" });
+                }
+
+                if(license.UserHwid != loginContent.Hwid) {
+                    return BadRequest(new { Reason = "Mismatch between assigned user and requesting user" });
+                }
+
+                BunnyUser? user = BunnyUserConfig.Load().GetUser(loginContent.Hwid);
+                if(user == null) {
+                    return BadRequest(new { Reason = "User not found" });
+                }
+
+                SecureSession<UserSession>? session = _SessionController.GetSession<UserSession>(x => x.GetValue().Hwid == loginContent.Hwid);
+                if(session != null) {
+                    _SessionController.DestroySession(session);
+                }
+
+                UserSession userSession = new(license.Id, user.Hwid, sourceAddress);
+                session = _SessionController.CreateSession(value: userSession, singleResolve: false, sessionTime: TimeSpan.FromMinutes(60));
+
+                _Logger.LogInformation("User {username} ({hwid}) logged in from {ipAddress} (session: {sessionId})", user.Username, user.Hwid, sourceAddress, session.SessionId);
+                return Ok(new SessionCreateResponse { SessionId = session.SessionId });
+            } catch(Exception ex) {
+                _Logger.LogError(ex, "Unable to login user, requesting from {ipAddress}", sourceAddress);
+                return StatusCode(StatusCodes.Status500InternalServerError);
+            }
+        }
+    }
+}

@@ -1,24 +1,24 @@
-﻿using Bunny.Shared.Models;
+﻿using Bunny.Shared;
+using Bunny.Shared.Requests;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
-    public class PublishController(ILogger<PublishController> logger) : ControllerBase {
-        public ILogger<PublishController> _Logger = logger;
+    public class PublishController(ILogger<PublishController> logger, SecureSessionController sessionController) : ControllerBase {
+        private readonly ILogger<PublishController> _Logger = logger;
+        private readonly SecureSessionController _SessionController = sessionController;
 
         [HttpGet]
-        public ActionResult Get([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "Publish-Info")] PublishInfo publishInfo) {
+        public ActionResult Get([FromHeader(Name = HeaderNames.ContentNames.PublishContent)] PublishInfoContent publishInfo) {
             try {
-                if(authToken != Constants.UserKey) {
+                if(!Request.ValidateAuthorizationToken(_SessionController, out UserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
 
-                publishInfo = JsonSerializer.Deserialize<PublishInfo>(Request.Headers["Publish-Info"][0]!)!;
+                publishInfo = Request.GetHeaderJsonContent<PublishInfoContent>(HeaderNames.ContentNames.PublishContent);
 
                 BunnyConfig config = BunnyConfig.Load();
                 BunnyFile? file = config.GetFile(publishInfo.FileName);
@@ -26,6 +26,8 @@ namespace BunnySrv.Controllers
                 if(file == null) {
                     return BadRequest(new { Reason = "Invalid file name provided" });
                 }
+
+                _Logger.LogInformation("User '{username}' publishing file '{fileName}' from '{ipAddress}'", authSession.User.Username, file.FileName, authSession.SourceAddress);
 
                 BunnyAccessDescriptor? oldAccessDescriptor = config.GetAccessDescriptorByFileName(publishInfo.FileName);
 

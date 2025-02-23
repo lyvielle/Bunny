@@ -1,12 +1,13 @@
 ﻿using Bunny.Shared.Extensions;
-using Bunny.Shared.Models;
+using Bunny.Shared.Requests;
 using BunnySrv.Models;
 using System.Diagnostics;
 using System.Security.Cryptography;
 
-namespace BunnySrv.Factories {
+namespace BunnySrv.Factories
+{
     public static class BunnyAccessDescriptorFactory {
-        public static bool TryCreate(PublishInfo publishInfo, out BunnyAccessDescriptor accessDescriptor, string? inheritId = null, string? inheritHash = null) {
+        public static bool TryCreate(PublishInfoContent publishInfo, out BunnyAccessDescriptor accessDescriptor, string? inheritId = null, string? inheritHash = null) {
             try {
                 string? accessId = inheritId;
                 if(string.IsNullOrEmpty(accessId)) {

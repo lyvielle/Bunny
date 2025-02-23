@@ -1,25 +1,29 @@
-﻿using BunnySrv.Factories;
+﻿using Bunny.Shared;
+using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
-    public class UnpublishController(ILogger<UnpublishController> logger) : ControllerBase {
+    public class UnpublishController(ILogger<UnpublishController> logger, SecureSessionController sessionController) : ControllerBase {
         private readonly ILogger<UnpublishController> _Logger = logger;
+        private readonly SecureSessionController _SessionController = sessionController;
 
         [HttpGet]
-        public ActionResult Get([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "File-Name")] string fileName) {
+        public ActionResult Get([FromHeader(Name = HeaderNames.FileName)] string fileName) {
             try {
-                if(authToken != Constants.UserKey) {
+                if(!Request.ValidateAuthorizationToken(_SessionController, out UserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
-                }
+                } 
 
                 BunnyConfig config = BunnyConfig.Load();
                 BunnyFile? file = config.GetFile(fileName);
                 if(file == null) {
                     return BadRequest(new { Reason = "File not found" });
                 }
+
+                _Logger.LogInformation("User '{username}' unpublishes file '{fileName}'", authSession.User.Username, file.FileName);
 
                 if(config.DeleteAccessDescriptor(fileName)) {
                     config.Save();

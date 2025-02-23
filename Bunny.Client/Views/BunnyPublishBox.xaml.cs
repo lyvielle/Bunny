@@ -1,6 +1,7 @@
 ﻿using Bunny.Models;
 using Bunny.Shared.Extensions;
 using Bunny.Shared.Models;
+using Bunny.Shared.Requests;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Diagnostics;
@@ -9,7 +10,8 @@ using System.Security.Cryptography;
 using System.Windows;
 using Wpf.Ui.Controls;
 
-namespace Bunny.Views {
+namespace Bunny.Views
+{
     [ObservableObject]
     public partial class BunnyPublishBox : FluentWindow {
         public BunnyDisplayContent SelectedMedia { get; }
@@ -167,7 +169,7 @@ namespace Bunny.Views {
             try {
                 await Task.Delay(TimeSpan.FromSeconds(1.5));
 
-                PublishInfo publishInfo = new() {
+                PublishInfoContent publishInfo = new() {
                     FileName = SelectedMedia.Media.FileName,
                     AccessEndTime = SelectedDate,
                     ServeMimeType = ServeMediaMimeType,

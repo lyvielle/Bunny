@@ -1,17 +1,19 @@
-﻿using BunnySrv.Models;
+﻿using Bunny.Shared;
+using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
-    public class DeleteController(ILogger<DeleteController> logger) : ControllerBase {
+    public class DeleteController(ILogger<DeleteController> logger, SecureSessionController sessionController) : ControllerBase {
         private readonly ILogger<DeleteController> _Logger = logger;
+        private readonly SecureSessionController _SecureSessionController = sessionController;
 
         [HttpGet]
-        public ActionResult Get([FromHeader(Name = "Auth-Token")] string authToken, [FromHeader(Name = "File-Name")] string fileName) {
+        public ActionResult Get([FromHeader(Name = HeaderNames.FileName)] string fileName) {
             try {
-                if(authToken != Constants.UserKey) {
+                if(!Request.ValidateAuthorizationToken(_SecureSessionController, out UserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
 
@@ -21,6 +23,8 @@ namespace BunnySrv.Controllers {
                 if(!System.IO.File.Exists(filePath)) {
                     return BadRequest();
                 }
+
+                _Logger.LogInformation("User '{username}' deleting file '{fileName}' from '{ipAddress}'", authSession.User.Username, fileName, authSession.SourceAddress);
 
                 BunnyConfig config = BunnyConfig.Load();
                 config.DeleteFile(fileName);

@@ -13,5 +13,9 @@ namespace BunnySrv.Factories {
         public static SessionCreateResponse CreateSessionCreateResponse(string sessionId) {
             return new SessionCreateResponse { SessionId = sessionId, Success = true };
         }
+
+        public static UIDLoginResponse CreateUIDLoginResponse(string uid, string sessionId) {
+            return new UIDLoginResponse { UID = uid, SessionId = sessionId, Success = true };
+        }
     }
 }

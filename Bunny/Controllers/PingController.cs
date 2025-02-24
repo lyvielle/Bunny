@@ -9,7 +9,7 @@ namespace BunnySrv.Controllers {
 
         [HttpGet]
         public ActionResult Get() {
-            if(Request.ValidateAuthorizationToken(_SessionController, out _)) {
+            if(Request.ValidateDesktopAuthorizationToken(_SessionController, out _)) {
                 return Ok();
             } else {
                 return StatusCode(StatusCodes.Status403Forbidden);

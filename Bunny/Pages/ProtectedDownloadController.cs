@@ -2,7 +2,7 @@
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Pages.ViewControllers {
+namespace BunnySrv.Pages {
     [ApiController]
     [Route("file/protected/createsession")]
     public class ProtectedDownloadController(ILogger<ProtectedDownloadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -50,7 +50,7 @@ namespace BunnySrv.Pages.ViewControllers {
                 }
 
                 ProtectedDownloadSessionContext sessionContext = new() {
-                    MediaAccessId = id, 
+                    MediaAccessId = id,
                     SourceAddress = sourceAddress
                 };
 

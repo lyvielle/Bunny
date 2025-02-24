@@ -21,7 +21,7 @@ namespace BunnySrv.Controllers {
             string mediaPath = string.Empty;
 
             try {
-                if(!Request.ValidateAuthorizationToken(_SessionController, out UserSession authSession)) {
+                if(!Request.ValidateDesktopAuthorizationToken(_SessionController, out DesktopUserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
 

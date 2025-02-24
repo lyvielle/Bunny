@@ -1,6 +1,6 @@
 ﻿using Bunny.Shared;
 using Bunny.Shared.Requests;
-using Bunny.Shared.Responses;
+using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +26,7 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "License id is invalid" });
                 }
 
-                if(!license.IsAssigned) {
+                if(!license.IsAssigned || license.User == null) {
                     return BadRequest(new { Reason = "License is not assigned to an user" });
                 }
 
@@ -38,25 +38,36 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Provided license is temporarily unavailable" });
                 }
 
-                if(license.UserHwid != loginContent.Hwid) {
+                if(license.User.Hwid != loginContent.Hwid) {
                     return BadRequest(new { Reason = "Mismatch between assigned user and requesting user" });
                 }
 
-                BunnyUser? user = BunnyUserConfig.Load().GetUser(loginContent.Hwid);
+                BunnyUser? user = BunnyUserConfig.Load().GetUserByEmail(loginContent.Email);
                 if(user == null) {
                     return BadRequest(new { Reason = "User not found" });
                 }
 
-                SecureSession<UserSession>? session = _SessionController.GetSession<UserSession>(x => x.GetValue().Hwid == loginContent.Hwid);
+                if(user.Hwid != loginContent.Hwid) {
+                    return BadRequest(new { Reason = "Mismatch between hardware id" });
+                }
+
+                if(!user.ComparePlainPassword(loginContent.Password)) {
+                    return BadRequest(new { Reason = "Wrong password" });
+                }
+
+                SecureSession<DesktopUserSession>? session = _SessionController.GetSession<DesktopUserSession>(x => x.GetValue().Hwid == loginContent.Hwid);
                 if(session != null) {
                     _SessionController.DestroySession(session);
                 }
 
-                UserSession userSession = new(license.Id, user.Hwid, sourceAddress);
+                DesktopUserSession userSession = new(license.Id, user.UserID, user.Hwid, sourceAddress);
                 session = _SessionController.CreateSession(value: userSession, singleResolve: false, sessionTime: TimeSpan.FromMinutes(60));
 
+                Response.Cookies.Append(Constants.CookieUserSessionId, session.SessionId);
+
                 _Logger.LogInformation("User {username} ({hwid}) logged in from {ipAddress} (session: {sessionId})", user.Username, user.Hwid, sourceAddress, session.SessionId);
-                return Ok(new SessionCreateResponse { SessionId = session.SessionId });
+                
+                return Ok(ResponseObjectFactory.CreateUIDLoginResponse(user.UserID, session.SessionId));
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to login user, requesting from {ipAddress}", sourceAddress);
                 return StatusCode(StatusCodes.Status500InternalServerError);

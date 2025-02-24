@@ -23,25 +23,57 @@ namespace BunnySrv.Models {
 
         public void TryCleanConfig() { }
 
-        public BunnyUser? GetUser(string userHwid) {
+        public BunnyUser[] GetUsersByHWID(string userHwid) {
             lock(_Lock) {
-                return Users.FirstOrDefault(x => x.Hwid == userHwid);
+                return [.. Users.Where(x => x.Hwid == userHwid)];
+            }
+        }
+
+        public BunnyUser? GetUserByUID(string uid) {
+            lock(_Lock) {
+                return Users.FirstOrDefault(x => x.UserID == uid);
+            }
+        }
+
+        public BunnyUser? GetUserByEmail(string email) {
+            lock(_Lock) {
+                return Users.FirstOrDefault(x => x.Email == email);
+            }
+        }
+
+        public BunnyUser? GetUserByUsername(string username) {
+            lock(_Lock) {
+                return Users.FirstOrDefault(x => x.Username == username);
             }
         }
 
         public void AddUser(BunnyUser user) {
             lock(_Lock) {
-                if(!Users.TryAdd(user, failCondition: x => x.Hwid == user.Hwid)) {
-                    throw new Exception($"User '{user.Hwid}' already exists in the configuration!");
+                if(!Users.TryAdd(user, failCondition: x => x.Email == user.Email || x.UserID == user.UserID)) {
+                    throw new Exception($"User '{user.Email}' already exists in the configuration!");
                 }
             }
         }
 
-        public bool DeleteUser(string userHwid) {
+        public bool DeleteUserByUID(string uid) {
             lock(_Lock) {
-                BunnyUser? user = Users.FirstOrDefault(x => x.Hwid == userHwid);
+                BunnyUser? user = Users.FirstOrDefault(x => x.UserID == uid);
                 if(user != null) {
                     Users.Remove(user);
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+        }
+
+        public bool DeleteUsersByHWID(string userHwid) {
+            lock(_Lock) {
+                IEnumerable<BunnyUser> users = Users.Where(x => x.Hwid == userHwid);
+                if(users.Any()) {
+                    foreach(BunnyUser user in users.ToList()) {
+                        Users.Remove(user);
+                    }
                     return true;
                 } else {
                     return false;

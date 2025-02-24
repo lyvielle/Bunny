@@ -128,6 +128,18 @@ namespace BunnySrv.Models {
             }
         }
 
+        public bool ExtendSession(string sessionId, TimeSpan extendTime) {
+            lock(_Lock) {
+                SecureSession? session = _Sessions.FirstOrDefault(x => x.SessionId == sessionId);
+                if(session == null) {
+                    return false;
+                }
+
+                session.AliveTime += extendTime;
+                return true;
+            }
+        }
+
         public SecureSession? GetSession(string sessionId) {
             lock(_Lock) {
                 SecureSession? session = _Sessions.FirstOrDefault(x => x.SessionId == sessionId);

@@ -14,7 +14,7 @@ namespace BunnySrv.Controllers {
         [HttpGet]
         public async Task<ActionResult> Get([FromHeader(Name = HeaderNames.FileName)] string fileName) {
             try {
-                if(!Request.ValidateAuthorizationToken(_SessionController, out UserSession authSession)) {
+                if(!Request.ValidateDesktopAuthorizationToken(_SessionController, out DesktopUserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
 

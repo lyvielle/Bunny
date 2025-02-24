@@ -7,7 +7,7 @@ namespace BunnySrv.Models {
         [JsonPropertyName("license")]
         public string Id { get; set; } = string.Empty;
         [JsonPropertyName("user")]
-        public string? UserHwid { get; set; } = null;
+        public string? UserId { get; set; } = null;
 
         [JsonPropertyName("createTime")]
         public DateTime CreateTime { get; set; } = DateTime.MinValue;
@@ -30,9 +30,9 @@ namespace BunnySrv.Models {
         [JsonIgnore]
         public BunnyUser? User {
             get {
-                return string.IsNullOrWhiteSpace(UserHwid) 
+                return string.IsNullOrWhiteSpace(UserId) 
                     ? null 
-                    : BunnyUserConfig.Load().GetUser(UserHwid);
+                    : BunnyUserConfig.Load().GetUserByUID(UserId);
             }
         }
 
@@ -53,8 +53,8 @@ namespace BunnySrv.Models {
         [JsonIgnore]
         public bool IsValid {
             get {
-                return !string.IsNullOrWhiteSpace(Id) && AlphanumericRegex().IsMatch(Id) && Id.Length == 32
-                    && User != null && !string.IsNullOrWhiteSpace(User.Hwid) && AlphanumericRegex().IsMatch(User.Hwid) && User.Hwid.Length == 32 && !User.Blocked
+                return !string.IsNullOrWhiteSpace(Id) && AlphanumericRegex().IsMatch(Id) && Id.Length == 64
+                    && User != null && !string.IsNullOrWhiteSpace(User.Hwid) && AlphanumericRegex().IsMatch(User.Hwid) && User.Hwid.Length == 64 && !User.Blocked
                     && CreateTime != DateTime.MinValue && AssignTime.HasValue && (!ExpireTime.HasValue || ExpireTime.Value > DateTime.Now);
             }
         }
@@ -63,11 +63,12 @@ namespace BunnySrv.Models {
         private static partial Regex AlphanumericRegex();
 
         public static bool ValidateLicenseFormat(string licenseId) {
-            return licenseId.Length == 32 && AlphanumericRegex().IsMatch(licenseId);
+            return licenseId.Length == 64 && AlphanumericRegex().IsMatch(licenseId);
         }
 
         public void AssignUser(BunnyUser user) {
-            UserHwid = user.Hwid;
+            UserId = user.UserID;
+            AssignTime = DateTime.Now;
         }
     }
 }

@@ -28,6 +28,15 @@ namespace Bunny.Models {
         [JsonPropertyName("lastDownloadPath"), JsonInclude]
         public string LastDownloadPath { get; set; } = string.Empty;
 
+        [JsonPropertyName("credentialsEmail")]
+        public string CredentialsEmail { get; set; } = string.Empty;
+
+        [JsonPropertyName("credentialsToken")]
+        public string CredentialsToken { get; set; } = string.Empty;
+
+        [JsonPropertyName("license"), JsonInclude]
+        public string LicenseToken { get; set; } = string.Empty;
+
         [JsonPropertyName("files"), JsonInclude]
         public List<BunnyFileInfo> Files { get; set; } = [];
 

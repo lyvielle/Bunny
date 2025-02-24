@@ -1,10 +1,11 @@
-﻿using System.IO;
+﻿using Bunny.Models;
+using Bunny.Shared.Extensions;
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Wpf.Ui;
 using Wpf.Ui.Appearance;
-using Wpf.Ui.Controls;
 
 namespace Bunny {
     public partial class App : Application {
@@ -39,6 +40,19 @@ namespace Bunny {
             AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
             SetAppTheme(BunnyTheme.Light);
 
+            string[] cmdArgs = Environment.GetCommandLineArgs();
+            if(cmdArgs.Any(x => x.Equals("--generate-hwid", StringComparison.CurrentCultureIgnoreCase))) {
+                byte[] idBytes = new byte[4];
+                Random.Shared.NextBytes(idBytes);
+
+                FileInfo fInfo = new($"./hwid-{idBytes.ByteArrayToString()}.txt");
+
+                File.WriteAllText(fInfo.FullName, HwidGenerator.GetCurrentHwid());
+                Process.Start("explorer.exe", fInfo.Directory!.FullName);
+
+                return;
+            }
+
             var view = new MainWindowView();
             var viewModel = new MainWindowViewModel(view.Dispatcher);
 
@@ -70,7 +84,7 @@ namespace Bunny {
             }
         }
 
-        private string BuildTerminatingCrashText(Exception ex) {
+        private static string BuildTerminatingCrashText(Exception ex) {
             var crashText = $"""
                     [TERMINATING EXCEPTION THROWN]
                     Type = {ex.GetType().Name}
@@ -86,7 +100,7 @@ namespace Bunny {
             return crashText;
         }
 
-        private string BuildCrashTextInternal(Exception ex, string crashText, int counter) {
+        private static string BuildCrashTextInternal(Exception ex, string crashText, int counter) {
             string newText = $"""
                 [Inner Exception {counter}]
                 Type = {ex.GetType().Name}

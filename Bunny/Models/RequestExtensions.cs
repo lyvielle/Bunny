@@ -49,7 +49,7 @@ namespace BunnySrv.Models {
             return JsonSerializer.Deserialize<T>(request.Headers[headerName][0]!)!;
         }
 
-        public static bool ValidateAuthorizationToken(this HttpRequest request, SecureSessionController sessionController, out UserSession userSession) {
+        public static bool ValidateDesktopAuthorizationToken(this HttpRequest request, SecureSessionController sessionController, out DesktopUserSession userSession) {
             userSession = null!;
             try {
                 string? authToken = request.Headers[HeaderNames.AuthToken].FirstOrDefault();
@@ -57,7 +57,7 @@ namespace BunnySrv.Models {
                     return false;
                 }
 
-                SecureSession<UserSession>? session = sessionController.GetSession<UserSession>(authToken);
+                SecureSession<DesktopUserSession>? session = sessionController.GetSession<DesktopUserSession>(authToken);
                 if(session == null) {
                     return false;
                 }
@@ -76,6 +76,40 @@ namespace BunnySrv.Models {
                 }
 
                 if(request.GetIpAddress() != userSession.SourceAddress) {
+                    return false;
+                }
+
+                return true;
+            } catch(Exception) { }
+
+            return false;
+        }
+
+        public static bool ValidateWebAuthorizationToken(this HttpRequest request, SecureSessionController sessionController, out WebUserSession userSession) {
+            userSession = null!;
+            try {
+                string? sourceAddress = request.GetIpAddress();
+                if(string.IsNullOrWhiteSpace(sourceAddress)) {
+                    return false;
+                }
+
+                string? userAgent = request.Headers.UserAgent.FirstOrDefault();
+                if(string.IsNullOrWhiteSpace(userAgent)) {
+                    return false;
+                }
+
+                string? sessionId = request.Cookies[Constants.CookieWebUserSessionId];
+                if(string.IsNullOrWhiteSpace(sessionId)) {
+                    return false;
+                }
+
+                SecureSession<WebUserSession>? webSession = sessionController.GetSession<WebUserSession>(sessionId);
+                if(webSession == null) {
+                    return false;
+                }
+
+                userSession = webSession.GetValue();
+                if(userSession.SourceAddress != sourceAddress || userSession.Client != userAgent) {
                     return false;
                 }
 

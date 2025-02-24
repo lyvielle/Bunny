@@ -3,11 +3,12 @@ using Bunny.Shared.Requests;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.RegularExpressions;
 
 namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/license/[controller]")]
-    public class RegisterController(ILogger<RegisterController> logger, SecureSessionController sessionController) : ControllerBase {
+    public partial class RegisterController(ILogger<RegisterController> logger, SecureSessionController sessionController) : ControllerBase {
         private readonly ILogger<RegisterController> _Logger = logger;
         private readonly SecureSessionController _SessionController = sessionController;
 
@@ -37,7 +38,7 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "License not found" });
                 }
 
-                BunnyUser? user = userConfig.GetUser(requestContent.Hwid);
+                BunnyUser? user = userConfig.GetUserByEmail(requestContent.Email);
                 if(user != null) {
                     return BadRequest(new { Reason = "User already exists" });
                 }
@@ -46,15 +47,21 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "License is already in use" });
                 }
 
-                if(requestContent.Username.Length < 3) {
-                    return BadRequest(new { Reason = "Username too short" });
+                if(requestContent.Username.Length < 3 || requestContent.Username.Length > 15) {
+                    return BadRequest(new { Reason = "Username must be between 3 and 15 characters long" });
                 }
 
-                if(requestContent.Username.Length < 15) {
-                    return BadRequest(new { Reason = "Username too long" });
+                if(requestContent.Password.Length < 5 || requestContent.Password.Length > 120) {
+                    return BadRequest(new { Reason = "Password must be between 3 and 15 characters long" });
                 }
 
-                user = BunnyUserFactory.CreateUser(requestContent.Username, requestContent.Hwid, PrivilegeLevel.User);
+                if(!EmailValidationRegex().IsMatch(requestContent.Email)) {
+                    return BadRequest(new { Reason = "Invalid email format" });
+                }
+
+                if(!BunnyUserFactory.TryCreateUser(requestContent.Username, requestContent.Email, requestContent.Password, requestContent.Hwid, PrivilegeLevel.User, out user)) {
+                    return BadRequest(new { Reason = "Unable to create user" });
+                }
                 
                 userConfig.AddUser(user);
                 userConfig.Save();
@@ -66,14 +73,19 @@ namespace BunnySrv.Controllers {
 
                 _Logger.LogInformation("Assigned license '{licenseId}' to user '{username}' (hwid: {hwid})", license.Id, user.Username, user.Hwid);
 
-                UserSession userSession = new(license.Id, user.Hwid, sourceAddress);
+                DesktopUserSession userSession = new(license.Id, user.UserID, user.Hwid, sourceAddress);
                 SecureSession session = _SessionController.CreateSession(value: userSession, singleResolve: false, sessionTime: TimeSpan.FromMinutes(60));
 
-                return Ok(ResponseObjectFactory.CreateSessionCreateResponse(session.SessionId));
+                Response.Cookies.Append(Constants.CookieUserSessionId, session.SessionId);
+
+                return Ok(ResponseObjectFactory.CreateUIDLoginResponse(user.UserID, session.SessionId));
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to register user, requesting from {ipAddress}", sourceAddress);
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }
+
+        [GeneratedRegex(@"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$")]
+        private static partial Regex EmailValidationRegex();
     }
 }

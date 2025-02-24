@@ -1,4 +1,5 @@
 ﻿using Bunny.Models;
+using Bunny.Shared.Extensions;
 using Bunny.ViewModels;
 using Bunny.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -26,7 +27,7 @@ namespace Bunny {
 
         protected async Task InitializeAsync() {
             try {
-                await Task.Delay(TimeSpan.FromSeconds(2)); // bunny loading appreciation
+                // await Task.Delay(TimeSpan.FromSeconds(2)); // bunny loading appreciation
 
 #if DEBUG
                 BunnyMessageBox.ShowDialog(
@@ -35,26 +36,27 @@ namespace Bunny {
                     buttons: BunnyButtons.Ok);
 #endif
 
-                bool isConnected = await _Connector.ConnectAsync();
-                await _Dispatcher.InvokeAsync(() => IsConnected = isConnected);
-
-                if(isConnected) {
-                    MediaView view = new();
-                    MediaViewModel viewModel = new(view.Dispatcher, _Connector);
+                BunnyConfig config = BunnyConfig.Load();
+                if(string.IsNullOrWhiteSpace(config.LicenseToken)) {
+                    RegisterView view = new();
+                    RegisterViewModel viewModel = new(_Connector);
 
                     view.DataContext = viewModel;
-
-                    if(!await viewModel.TryLoadAsync()) {
-                        await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView("An internal server error occurred"));
-                        return;
-                    }
+                    viewModel.Registered += OnUserRegistered;
 
                     await _Dispatcher.InvokeAsync(() => ViewComponent = view);
                 } else {
-                    await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView("Unable to connect to server"));
-#if DEBUG
-                _ = Task.Run(InitializeAsync);
-#endif
+                    BunnyResult loginResult = await _Connector.LoginAsync(config.LicenseToken, config.CredentialsEmail, config.CredentialsToken);
+                    if(!loginResult.Success) {
+                        await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView("Unable to login, license expired or invalid user id"));
+                        
+                        config.LicenseToken = string.Empty;
+                        config.Save();
+                        
+                        return;
+                    }
+
+                    await LoadMediaAsync();
                 }
             } catch(Exception ex) {
 #if DEBUG
@@ -63,6 +65,40 @@ namespace Bunny {
 #else
                 await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView($"An internal error occurred\n{ex.GetType().Name}: {ex.Message}"));
 #endif
+            }
+        }
+
+        private async void OnUserRegistered(object? sender, EventArgs e) {
+            if(sender is RegisterViewModel viewModel) {
+                BunnyConfig config = BunnyConfig.Load();
+
+                config.LicenseToken = viewModel.LicenseKey;
+                config.CredentialsEmail = viewModel.Email;
+                config.CredentialsToken = viewModel.Password.ToSHA256Hash();
+                config.Save();
+                
+                await LoadMediaAsync();
+            }
+        }
+
+        protected async Task LoadMediaAsync() {
+            BunnyResult connectResult = await _Connector.ConnectAsync();
+            await _Dispatcher.InvokeAsync(() => IsConnected = connectResult.Success);
+
+            if(connectResult.Success) {
+                MediaView view = new();
+                MediaViewModel viewModel = new(view.Dispatcher, _Connector);
+
+                view.DataContext = viewModel;
+
+                if(!await viewModel.TryLoadAsync()) {
+                    await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView("An internal server error occurred"));
+                    return;
+                }
+
+                await _Dispatcher.InvokeAsync(() => ViewComponent = view);
+            } else {
+                await _Dispatcher.InvokeAsync(() => ViewComponent = new ErrorView("Unable to connect to server"));
             }
         }
 

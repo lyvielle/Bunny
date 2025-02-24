@@ -1,0 +1,58 @@
+﻿<UserControl x:Class="Bunny.Views.RegisterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:local="clr-namespace:Bunny.Views"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:viewmodels="clr-namespace:Bunny.ViewModels"
+             d:Background="White"
+             d:DataContext="{d:DesignInstance Type=viewmodels:RegisterViewModel}"
+             d:DesignHeight="450" d:DesignWidth="800"
+             mc:Ignorable="d">
+    <Grid MaxWidth="600">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <ui:TextBox Grid.Row="1"
+                    Margin="5"
+                    IsEnabled="{Binding IsNotReadOnly, Mode=OneWay}"
+                    PlaceholderEnabled="True" PlaceholderText="Username"
+                    Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+        <ui:TextBox Grid.Row="2"
+                    Margin="5"
+                    IsEnabled="{Binding IsNotReadOnly, Mode=OneWay}"
+                    PlaceholderEnabled="True" PlaceholderText="Email"
+                    Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+        <ui:PasswordBox x:Name="passwordBox"
+                        Grid.Row="3"
+                        Margin="5"
+                        IsEnabled="{Binding IsNotReadOnly, Mode=OneWay}"
+                        Password="{Binding Password, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                        PlaceholderEnabled="True" PlaceholderText="Password"
+                        Text="{Binding PasswordText, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+        <ui:TextBox Grid.Row="4"
+                    Margin="5"
+                    IsEnabled="{Binding IsNotReadOnly, Mode=OneWay}"
+                    PlaceholderEnabled="True" PlaceholderText="License key"
+                    Text="{Binding LicenseKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+
+        <Separator Grid.Row="5"
+                   Margin="0,5"
+                   Foreground="{StaticResource BunnyBrushPrimaryHighlight}"/>
+
+        <ui:Button Grid.Row="6"
+                   Width="250"
+                   Margin="5" HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Click="OnRegisterClicked"
+                   Command="{Binding RegisterCommand, Mode=OneWay}"
+                   Content=" Register"
+                   IsEnabled="{Binding CanRegister, Mode=OneWay}"/>
+    </Grid>
+</UserControl>

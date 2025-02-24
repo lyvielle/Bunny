@@ -1,0 +1,27 @@
+using BunnySrv.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace BunnySrv.Pages.Admin {
+    public class AdminInitialRegistrationModel : PageModel {
+        public string Domain { get; protected set; } = Constants.CurrentDomain;
+        public string Protocol { get; set; } = "https";
+        public string Token { get; set; } = string.Empty;
+
+        public IActionResult OnGet([FromRoute] string token) {
+            if(Program.OnceAdminAccountToken != token || string.IsNullOrWhiteSpace(Program.OnceAdminAccountToken)) {
+                return StatusCode(StatusCodes.Status404NotFound);
+            }
+
+            Token = token;
+            Domain = Request.GetDomain();
+#if DEBUG
+            if(Domain.StartsWith("localhost")) {
+                Protocol = "http";
+            }
+#endif
+
+            return Page();
+        }
+    }
+}

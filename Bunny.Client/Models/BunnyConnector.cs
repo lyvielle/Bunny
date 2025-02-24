@@ -1,5 +1,7 @@
-﻿using Bunny.Shared.Models;
+﻿using Bunny.Shared;
+using Bunny.Shared.Models;
 using Bunny.Shared.Requests;
+using Bunny.Shared.Responses;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -8,40 +10,167 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace Bunny.Models
-{
+namespace Bunny.Models {
     public partial class BunnyConnector : ObservableObject, IDisposable {
         protected const int ChunkSize = 4000000; // 4Mb
 
         [ObservableProperty]
         protected bool _IsConnected = false;
 
-        protected HttpClient _HttpClient;
-        public BunnyConnector() {
-            _HttpClient = CreateHttpClient(Constants.BaseUrl);
+        public string? AuthToken { get; protected set; } = null;
+        public string? LicenseToken { get; protected set; } = null;
+
+        private static string? _HwidToken = null;
+        protected static string HwidToken {
+            get {
+                return _HwidToken ??= HwidGenerator.GetCurrentHwid();
+            }
         }
 
-        protected static HttpClient CreateHttpClient(string baseUrl) {
+        protected HttpClient _HttpClient = CreateHttpClient(Constants.BaseUrl, null);
+        protected CancellationTokenSource _TokenSource = new();
+
+        protected CancellationToken DisposeToken {
+            get {
+                return _TokenSource.Token;
+            }
+        }
+
+        protected static HttpClient CreateHttpClient(string baseUrl, string? authToken) {
             return new() {
                 BaseAddress = new Uri(baseUrl),
                 DefaultRequestHeaders = {
-                    { "Auth-Token", Constants.UserKey }
+                    { HeaderNames.AuthToken, authToken ?? string.Empty }
                 },
+#if !DEBUG
                 Timeout = TimeSpan.FromSeconds(10)
+#else
+                Timeout = Timeout.InfiniteTimeSpan
+#endif
             };
         }
 
-        public async Task<bool> ConnectAsync() {
+        public async Task<BunnyResult> ConnectAsync() {
             try {
                 using HttpResponseMessage responseMessage = await _HttpClient.GetAsync("api/ping").ConfigureAwait(false);
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
-                    return IsConnected = true;
+                    Thread refreshThread = new(async () => await RefreshAuthTokenAsync());
+                    refreshThread.Start();
+                    return new BunnyResult() { Success = IsConnected = true };
                 } else {
-                    return IsConnected = false;
+                    return new BunnyResult() { Success = IsConnected = false };
                 }
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
-                return IsConnected = false;
+                return new BunnyResult() { Success = IsConnected = false };
+            }
+        }
+
+        protected async Task RefreshAuthTokenAsync() {
+            try {
+                using HttpClient httpClient = CreateHttpClient(Constants.BaseUrl, AuthToken);
+                using PeriodicTimer periodicTimer = new(TimeSpan.FromMinutes(45));
+
+                while(await periodicTimer.WaitForNextTickAsync(DisposeToken)) {
+                    Debug.WriteLine("Requesting auth-token time extension...");
+
+                    
+                    using HttpResponseMessage responseMessage = await httpClient.PostAsync("api/license/extend", null, DisposeToken);
+                    if(responseMessage.IsSuccessStatusCode) {
+                        Debug.WriteLine("Auth token successfully extended");
+                    } else {
+                        Debug.WriteLine("Unable to extend auth-token, app may become dysfunctional");
+                    }
+                }
+            } catch(Exception) { Debug.WriteLine("Cancelling refresh token loop"); }
+        }
+
+        public async Task<BunnyResult> LoginAsync(string licenseToken, string email, string password) {
+            try {
+                if(string.IsNullOrWhiteSpace(licenseToken)) {
+                    return new BunnyResult() { Success = false };
+                }
+
+                LicenseToken = licenseToken;
+
+                LoginRequestContent requestContent = new() {
+                    Email = email,
+                    Password = password,
+                    Hwid = HwidToken,
+                    LicenseId = LicenseToken
+                };
+
+                using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/license/login") {
+                    Headers = {
+                        { HeaderNames.ContentNames.LoginContent, JsonSerializer.Serialize(requestContent) }
+                    }
+                };
+
+                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
+                if(responseMessage.StatusCode == HttpStatusCode.OK) {
+                    UIDLoginResponse? session = await responseMessage.Content.ReadFromJsonAsync<UIDLoginResponse>();
+                    if(session == null || !session.Success) {
+                        return new BunnyResult() { Success = false };
+                    }
+
+                    AuthToken = session.SessionId;
+
+                    _HttpClient.DefaultRequestHeaders.Remove(HeaderNames.AuthToken);
+                    _HttpClient.DefaultRequestHeaders.Add(HeaderNames.AuthToken, AuthToken);
+
+                    return new BunnyResult() { Success = true };
+                } else {
+                    return new BunnyResult() { Success = false };
+                }
+
+            } catch(Exception ex) {
+                Debug.WriteLine(ex);
+                return new BunnyResult() { Success = false };
+            }
+        }
+
+        public async Task<BunnyResult> RegisterAsync(string licenseToken, string username, string email, string password) {
+            try {
+                if(string.IsNullOrWhiteSpace(licenseToken)) {
+                    return new BunnyResult() { Success = false };
+                }
+
+                LicenseToken = licenseToken;
+                
+                RegisterRequestContent requestContent = new() {
+                    Username = username,
+                    Email = email,
+                    Password = password,
+                    LicenseId = licenseToken,
+                    Hwid = HwidToken
+                };
+
+                using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/license/register") {
+                    Headers = {
+                        { HeaderNames.ContentNames.RegisterContent, JsonSerializer.Serialize(requestContent) }
+                    }
+                };
+
+                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
+                if(responseMessage.StatusCode == HttpStatusCode.OK) {
+                    SessionCreateResponse? session = await responseMessage.Content.ReadFromJsonAsync<SessionCreateResponse>();
+                    if(session == null || !session.Success) {
+                        return new BunnyResult() { Success = false };
+                    }
+
+                    AuthToken = session.SessionId;
+
+                    _HttpClient.DefaultRequestHeaders.Remove(HeaderNames.AuthToken);
+                    _HttpClient.DefaultRequestHeaders.Add(HeaderNames.AuthToken, AuthToken);
+
+                    return new BunnyResult() { Success = true };
+                } else {
+                    return new BunnyResult() { Success = false };
+                }
+
+            } catch(Exception ex) {
+                Debug.WriteLine(ex);
+                return new BunnyResult() { Success = false };
             }
         }
 
@@ -234,7 +363,7 @@ namespace Bunny.Models
                     operationHandle.TrySetCancelled();
                 }
 
-                if(!responseMessage.Headers.TryGetValues("File-Size", out var headerValues) || !headerValues.Any() 
+                if(!responseMessage.Headers.TryGetValues("File-Size", out var headerValues) || !headerValues.Any()
                     || !long.TryParse(headerValues.First(), out long fileSize)) {
                     throw new Exception("Missing File-Size header value from server response!");
                 }
@@ -265,7 +394,7 @@ namespace Bunny.Models
                         context.LocalFile.Refresh();
                         operationHandle.UpdateProgress(100);
                         operationHandle.UpdateFilePosition(context.LocalFile.Length);
-                        
+
                         operationHandle.TrySetCompleted();
 
                         break;
@@ -280,7 +409,7 @@ namespace Bunny.Models
                     operationHandle.UpdateFilePosition(totalReadSize);
                 }
             } catch(Exception ex) {
-                Debug.WriteLine(ex); 
+                Debug.WriteLine(ex);
                 operationHandle.TrySetFailed("Internal server error");
 
                 if(File.Exists(context.LocalFile.FullName)) {
@@ -309,7 +438,7 @@ namespace Bunny.Models
 
             UploadContext uploadContext = new(mediaDescriptor, fileInfo);
             BunnyAsyncOperation<UploadContext> asyncOperation = new(uploadContext, UploadMediaAsyncInternal, fileInfo.Name);
-            
+
             return asyncOperation;
         }
 
@@ -350,7 +479,7 @@ namespace Bunny.Models
 
                             ranOnce = true;
                             await Task.Delay(100);
-                        } while(keepTracking.Value && !operationHandle.IsFailed) ;
+                        } while(keepTracking.Value && !operationHandle.IsFailed);
                     } catch(Exception) { }
                 }
 
@@ -365,7 +494,7 @@ namespace Bunny.Models
                     }
                 };
 
-                using HttpClient httpClient = CreateHttpClient(Constants.BaseUploadUrl);
+                using HttpClient httpClient = CreateHttpClient(Constants.BaseUploadUrl, AuthToken);
                 httpClient.Timeout = Timeout.InfiniteTimeSpan;
 
                 using HttpResponseMessage responseMessage = await httpClient.SendAsync(requestMessage, tokenSource.Token);
@@ -416,6 +545,9 @@ namespace Bunny.Models
         private bool _IsDisposed = false;
         public void Dispose() {
             if(!_IsDisposed) {
+                _TokenSource.Cancel();
+                _TokenSource.Dispose();
+
                 _HttpClient.CancelPendingRequests();
                 _HttpClient.Dispose();
 

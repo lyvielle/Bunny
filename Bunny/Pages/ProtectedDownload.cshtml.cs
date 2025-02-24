@@ -21,7 +21,7 @@ namespace BunnySrv.Pages {
 
         protected SecureSessionController SessionController { get; } = sessionController;
 
-        public void OnGet(string id, bool? downloadStarted) {
+        public IActionResult OnGet(string id, bool? downloadStarted) {
             Domain = Request.GetDomain();
             Id = id;
 
@@ -30,35 +30,30 @@ namespace BunnySrv.Pages {
                 Protocol = "http";
             }
 #endif
-
             try {
                 BunnyConfig config = BunnyConfig.Load();
                 BunnyAccessDescriptor? accessDescriptor = config.GetAccessDescriptorByAccessId(id);
 
                 if(accessDescriptor == null) {
-                    BadRequest(new { Reason = "File not found" });
-                    return;
+                    return BadRequest(new { Reason = "File not found" });
                 }
 
                 if(accessDescriptor.File == null) {
                     config.DeleteAccessDescriptor(accessDescriptor);
                     config.Save();
 
-                    BadRequest(new { Reason = "File not found" });
-                    return;
+                    return BadRequest(new { Reason = "File not found" });
                 }
 
                 if(accessDescriptor.IsExpired) {
                     config.DeleteAccessDescriptor(accessDescriptor);
                     config.Save();
 
-                    BadRequest(new { Reason = "Public file link has expired" });
-                    return;
+                    return BadRequest(new { Reason = "Public file link has expired" });
                 }
 
                 if(!accessDescriptor.IsPasswordProtected) {
-                    Response.Redirect("/file?id=" + Id);
-                    return;
+                    return Redirect("/file?id=" + Id);
                 }
 
                 ByteSize fileSize = ByteSize.FromBytes(accessDescriptor.File.FileSize);
@@ -69,9 +64,11 @@ namespace BunnySrv.Pages {
                 if(downloadStarted.HasValue) {
                     IsDownloadStarted = downloadStarted.Value;
                 }
+
+                return Page();
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
-                StatusCode(StatusCodes.Status500InternalServerError);
+                return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }
     }

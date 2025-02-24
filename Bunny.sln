@@ -7,7 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BunnySrv", "Bunny\BunnySrv.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Bunny", "Bunny.Client\Bunny.csproj", "{81B2041C-684B-4EAC-AC2A-F9BCE0760DCD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bunny.Shared", "Bunny.Shared\Bunny.Shared.csproj", "{E1C0E7C3-F29D-4016-BD96-AB70A35BBE12}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Bunny.Shared", "Bunny.Shared\Bunny.Shared.csproj", "{E1C0E7C3-F29D-4016-BD96-AB70A35BBE12}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

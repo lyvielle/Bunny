@@ -3,7 +3,7 @@
         public const string AuthToken = "Auth-Token";
         public const string FileName = "File-Name";
         public const string FileSize = "File-Size";
-
+        public const string AdminOnceToken = "Admin-Once-Token";
         public static class ContentNames {
             public const string PublishContent = "Publish-Content";
             public const string LoginContent = "Login-Content";

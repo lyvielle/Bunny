@@ -1,8 +1,11 @@
+using Bunny.Shared.Extensions;
 using BunnySrv.Models;
 using NReco.Logging.File;
 
 namespace BunnySrv {
     public class Program {
+        public static string OnceAdminAccountToken { get; set; } = string.Empty;
+
         public static void Main(string[] args) {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +26,17 @@ namespace BunnySrv {
                     };
                 });
             });
+
+            BunnyLicenseConfig licenseConfig = BunnyLicenseConfig.Load();
+            if(licenseConfig.Licenses.Count == 0) {
+                byte[] tokenBytes = new byte[32];
+                Random.Shared.NextBytes(tokenBytes);
+
+                OnceAdminAccountToken = tokenBytes.ByteArrayToString();
+
+                string filePath = Path.Combine(Constants.AdminOnceBasePath, "admin-once.txt");
+                File.WriteAllText(filePath, $"https://{Constants.CurrentDomain}/admin/once/{OnceAdminAccountToken}");
+            }
 
             var app = builder.Build();
 

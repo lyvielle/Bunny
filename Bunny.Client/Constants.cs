@@ -2,7 +2,7 @@
     public static class Constants {
         public const string NotificationAreaTop = "WindowArea";
 
-        public const bool UseDebugUrl = true;
+        public const bool UseDebugUrl = false;
         public const int DebugPort = 49154;
 
         public static string BaseUrl {

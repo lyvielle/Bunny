@@ -10,6 +10,14 @@ namespace Bunny.Views {
         private void OnRegisterClicked(object sender, System.Windows.RoutedEventArgs e) {
             if(DataContext is RegisterViewModel registerViewModel) {
                 registerViewModel.Password = passwordBox.Password;
+                registerViewModel.PasswordText = passwordBox.Text;
+            }
+        }
+
+        private void OnPasswordChanged(object sender, System.Windows.RoutedEventArgs e) {
+            if(DataContext is RegisterViewModel registerViewModel) {
+                registerViewModel.Password = passwordBox.Password;
+                registerViewModel.PasswordText = passwordBox.Text;
             }
         }
     }

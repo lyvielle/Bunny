@@ -56,10 +56,13 @@ namespace Bunny.Models {
                 if(responseMessage.StatusCode == HttpStatusCode.OK) {
                     Thread refreshThread = new(async () => await RefreshAuthTokenAsync());
                     refreshThread.Start();
-                    return new BunnyResult() { Success = IsConnected = true };
+
+                    IsConnected = true;
                 } else {
-                    return new BunnyResult() { Success = IsConnected = false };
+                    IsConnected = false;
                 }
+
+                return await responseMessage.AsBunnyResultAsync();
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 return new BunnyResult() { Success = IsConnected = false };
@@ -79,7 +82,7 @@ namespace Bunny.Models {
                     if(responseMessage.IsSuccessStatusCode) {
                         Debug.WriteLine("Auth token successfully extended");
                     } else {
-                        Debug.WriteLine("Unable to extend auth-token, app may become dysfunctional");
+                        Debug.WriteLine($"Unable to extend auth-token, app may become dysfunctional (server reason: {(await responseMessage.GetFailReasonAsync()) ?? "Unknown"})");
                     }
                 }
             } catch(Exception) { Debug.WriteLine("Cancelling refresh token loop"); }
@@ -117,12 +120,9 @@ namespace Bunny.Models {
 
                     _HttpClient.DefaultRequestHeaders.Remove(HeaderNames.AuthToken);
                     _HttpClient.DefaultRequestHeaders.Add(HeaderNames.AuthToken, AuthToken);
-
-                    return new BunnyResult() { Success = true };
-                } else {
-                    return new BunnyResult() { Success = false };
                 }
 
+                return await responseMessage.AsBunnyResultAsync();
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 return new BunnyResult() { Success = false };
@@ -162,12 +162,9 @@ namespace Bunny.Models {
 
                     _HttpClient.DefaultRequestHeaders.Remove(HeaderNames.AuthToken);
                     _HttpClient.DefaultRequestHeaders.Add(HeaderNames.AuthToken, AuthToken);
-
-                    return new BunnyResult() { Success = true };
-                } else {
-                    return new BunnyResult() { Success = false };
                 }
 
+                return await responseMessage.AsBunnyResultAsync();
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 return new BunnyResult() { Success = false };
@@ -219,20 +216,12 @@ namespace Bunny.Models {
             try {
                 using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/delete") {
                     Headers = {
-                        { "File-Name", mediaName }
+                        { HeaderNames.FileName, mediaName }
                     }
                 };
 
                 using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
-                if(responseMessage.StatusCode == HttpStatusCode.OK) {
-                    return new BunnyResult() {
-                        Success = true
-                    };
-                } else {
-                    return new BunnyResult() {
-                        Success = false
-                    };
-                }
+                return await responseMessage.AsBunnyResultAsync();
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 return new BunnyResult() {
@@ -256,28 +245,12 @@ namespace Bunny.Models {
             try {
                 using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/publish") {
                     Headers = {
-                        { "Publish-Info", JsonSerializer.Serialize(publishInfo) }
+                        { HeaderNames.ContentNames.PublishContent, JsonSerializer.Serialize(publishInfo) }
                     }
                 };
 
                 using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
-                if(responseMessage.StatusCode == HttpStatusCode.OK) {
-                    MediaDescriptor? mediaDescriptor = await responseMessage.Content.ReadFromJsonAsync<MediaDescriptor>();
-                    if(mediaDescriptor == null) {
-                        return new BunnyResult<MediaDescriptor>() {
-                            Success = false
-                        };
-                    } else {
-                        return new BunnyResult<MediaDescriptor>() {
-                            Success = true,
-                            Result = mediaDescriptor
-                        };
-                    }
-                } else {
-                    return new BunnyResult<MediaDescriptor>() {
-                        Success = false
-                    };
-                }
+                return await responseMessage.AsBunnyResultAsync<MediaDescriptor>(failBehaviour: BunnyFailBehaviour.FailOnDeserializationFailure);
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 return new BunnyResult<MediaDescriptor>() {
@@ -300,28 +273,12 @@ namespace Bunny.Models {
             try {
                 using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/unpublish") {
                     Headers = {
-                        { "File-Name", mediaName }
+                        { HeaderNames.FileName, mediaName }
                     }
                 };
 
                 using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
-                if(responseMessage.StatusCode == HttpStatusCode.OK) {
-                    MediaDescriptor? mediaDescriptor = await responseMessage.Content.ReadFromJsonAsync<MediaDescriptor>();
-                    if(mediaDescriptor == null) {
-                        return new BunnyResult<MediaDescriptor>() {
-                            Success = false
-                        };
-                    } else {
-                        return new BunnyResult<MediaDescriptor>() {
-                            Success = true,
-                            Result = mediaDescriptor
-                        };
-                    }
-                } else {
-                    return new BunnyResult<MediaDescriptor>() {
-                        Success = false
-                    };
-                }
+                return await responseMessage.AsBunnyResultAsync<MediaDescriptor>(failBehaviour: BunnyFailBehaviour.FailOnDeserializationFailure);
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 return new BunnyResult<MediaDescriptor>() {
@@ -354,7 +311,7 @@ namespace Bunny.Models {
             try {
                 using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/download") {
                     Headers = {
-                        { "File-Name", context.DownloadFile.FileName }
+                        { HeaderNames.FileName, context.DownloadFile.FileName }
                     }
                 };
 
@@ -363,7 +320,7 @@ namespace Bunny.Models {
                     operationHandle.TrySetCancelled();
                 }
 
-                if(!responseMessage.Headers.TryGetValues("File-Size", out var headerValues) || !headerValues.Any()
+                if(!responseMessage.Headers.TryGetValues(HeaderNames.FileSize, out var headerValues) || !headerValues.Any()
                     || !long.TryParse(headerValues.First(), out long fileSize)) {
                     throw new Exception("Missing File-Size header value from server response!");
                 }
@@ -490,7 +447,7 @@ namespace Bunny.Models {
                 using HttpRequestMessage requestMessage = new(HttpMethod.Post, "api/upload") {
                     Content = formContent,
                     Headers = {
-                        { "File-Size", context.LocalFile.Length.ToString() }
+                        { HeaderNames.FileSize, context.LocalFile.Length.ToString() }
                     }
                 };
 
@@ -499,15 +456,7 @@ namespace Bunny.Models {
 
                 using HttpResponseMessage responseMessage = await httpClient.SendAsync(requestMessage, tokenSource.Token);
                 if(responseMessage.StatusCode != HttpStatusCode.OK) {
-                    try {
-                        FailReason? failReason = await responseMessage.Content.ReadFromJsonAsync<FailReason>();
-                        if(failReason != null && !string.IsNullOrWhiteSpace(failReason.Reason)) {
-                            operationHandle.TrySetFailed(failReason.Reason);
-                        } else {
-                            operationHandle.TrySetFailed("Internal server error");
-                        }
-                    } catch(Exception) { operationHandle.TrySetFailed("Internal server error"); }
-
+                    operationHandle.TrySetFailed(await responseMessage.GetFailReasonAsync() ?? "Internal server error");
                     try {
                         tokenSource.Cancel();
                     } catch(Exception) { }

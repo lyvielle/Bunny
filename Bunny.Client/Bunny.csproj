@@ -11,7 +11,7 @@
     <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
     <AssemblyVersion>2025.1.0.6</AssemblyVersion>
     <FileVersion>2025.1.0.6</FileVersion>
-    <Version>2025.1.0.7</Version>
+    <Version>2025.1.1.0</Version>
     <BaseOutputPath></BaseOutputPath>
   </PropertyGroup>
 
@@ -32,6 +32,7 @@
     <None Remove="Resources\cinnamoroll-sitting.png" />
     <None Remove="Resources\cinnamoroll-sleeping.png" />
     <None Remove="Resources\cinnamoroll-umbrella.png" />
+    <None Remove="Resources\cinnamoroll-waving.png" />
     <None Remove="Resources\error.png" />
     <None Remove="Resources\info-icon.png" />
     <None Remove="Resources\info.png" />
@@ -78,6 +79,7 @@
     <Resource Include="Resources\cinnamoroll-sitting.png" />
     <Resource Include="Resources\cinnamoroll-sleeping.png" />
     <Resource Include="Resources\cinnamoroll-umbrella.png" />
+    <Resource Include="Resources\cinnamoroll-waving.png" />
     <Resource Include="Resources\error.png" />
     <Resource Include="Resources\info-icon.png" />
     <Resource Include="Resources\info.png" />

@@ -94,7 +94,9 @@ namespace BunnySrv.Controllers {
                 config.AddFile(new BunnyFile() {
                     FileName = fileName,
                     FileSize = fileSize,
-                    UploadTime = DateTime.Now
+                    UploadTime = DateTime.Now,
+                    UploaderLastKnownName = authSession.User.Username,
+                    UploaderUID = authSession.User.UserID
                 });
                 config.Save();
 

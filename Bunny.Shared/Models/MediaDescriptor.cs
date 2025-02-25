@@ -17,6 +17,8 @@ namespace Bunny.Shared.Models {
         public bool IsPublished { get; set; } = false;
         [JsonInclude, JsonPropertyName("publicAccessId")]
         public string? PublicAccessId { get; set; } = null;
+        [JsonInclude, JsonPropertyName("uploaderName")]
+        public string UploaderName { get; set; } = "Unknown";
 
         // PublishInfo properties
         [JsonInclude, JsonPropertyName("publicAccessStartTime")]

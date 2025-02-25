@@ -23,7 +23,7 @@ namespace BunnySrv.Controllers {
 
                 BunnyLicense? license = BunnyLicenseConfig.Load().GetLicense(loginContent.LicenseId);
                 if(license == null) {
-                    return BadRequest(new { Reason = "License id is invalid" });
+                    return BadRequest(new { Reason = "License ID is invalid" });
                 }
 
                 if(!license.IsAssigned || license.User == null) {
@@ -48,7 +48,7 @@ namespace BunnySrv.Controllers {
                 }
 
                 if(user.Hwid != loginContent.Hwid) {
-                    return BadRequest(new { Reason = "Mismatch between hardware id" });
+                    return BadRequest(new { Reason = "Mismatch between hardware ID" });
                 }
 
                 if(!user.ComparePlainPassword(loginContent.Password)) {

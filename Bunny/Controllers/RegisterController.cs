@@ -27,7 +27,7 @@ namespace BunnySrv.Controllers {
                 }
 
                 if(!BunnyUser.ValidateHwidFormat(requestContent.Hwid)) {
-                    return BadRequest(new { Reason = "Invalid hwid format" });
+                    return BadRequest(new { Reason = "Invalid HWID format" });
                 }
 
                 BunnyLicenseConfig licenseConfig = BunnyLicenseConfig.Load();

@@ -8,6 +8,7 @@ namespace BunnySrv.Factories {
                 FileName = file.FileName,
                 FileSize = file.FileSize,
                 UploadTime = file.UploadTime,
+                UploaderName = file.GetUploaderName(),
                 IsPublished = accessDescriptor != null && !accessDescriptor.IsExpired,
                 PublicAccessId = accessDescriptor?.AccessId,
                 PublicAccessStartTime = accessDescriptor?.AccessStartTime,

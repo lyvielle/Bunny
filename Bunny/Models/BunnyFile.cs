@@ -8,5 +8,17 @@ namespace BunnySrv.Models {
         public long FileSize { get; set; } = -1;
         [JsonInclude]
         public DateTime UploadTime { get; set; } = DateTime.MinValue;
+        [JsonInclude]
+        public string UploaderLastKnownName { get; set; } = "Unknown";
+        [JsonInclude]
+        public string UploaderUID { get; set; } = string.Empty;
+
+        public string GetUploaderName() {
+            if(!string.IsNullOrWhiteSpace(UploaderUID)) {
+                return BunnyUserConfig.Load().GetUserByUID(UploaderUID)?.Username ?? UploaderLastKnownName;
+            }
+
+            return UploaderLastKnownName;
+        }
     }
 }

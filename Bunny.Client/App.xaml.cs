@@ -1,40 +1,16 @@
-﻿using Bunny.Models;
+﻿using System.Runtime.Versioning;
+using Bunny.Models;
 using Bunny.Shared.Extensions;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using Wpf.Ui.Appearance;
 
+[assembly: SupportedOSPlatform("windows")]
 namespace Bunny {
     public partial class App : Application {
-        public class NotificationIcon {
-            protected static readonly ImageSourceConverter _ImageSourceConverter = new();
-
-            public static readonly NotificationIcon Info = new("/Bunny;component/Resources/info-icon.png");
-
-            public Uri IconUri { get; }
-            public BitmapImage Image { get; }
-
-            protected string _IconUriPath;
-
-            protected NotificationIcon(string iconUri) {
-                if(!iconUri.StartsWith("pack://application:,,,")) {
-                    iconUri = "pack://application:,,," + iconUri;
-                }
-
-                _IconUriPath = iconUri;
-
-                IconUri = new Uri(_IconUriPath, UriKind.RelativeOrAbsolute);
-                Image = new BitmapImage(IconUri);
-            }
-
-            protected ImageSource? _ImageSource = null;
-            public ImageSource? GetImageSource() {
-                return _ImageSource ??= _ImageSourceConverter.ConvertFromString(_IconUriPath) as ImageSource;
-            }
-        }
+        protected IDisposable? _AppDisposable = null;
 
         private void OnAppStart(object sender, StartupEventArgs e) {
             AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
@@ -56,8 +32,15 @@ namespace Bunny {
             var view = new MainWindowView();
             var viewModel = new MainWindowViewModel(view.Dispatcher);
 
+            _AppDisposable = viewModel;
+
             view.DataContext = viewModel;
             view.ShowDialog();
+        }
+
+        private void OnAppExit(object sender, ExitEventArgs e) { 
+            _AppDisposable?.Dispose();
+            //Environment.Exit(e.ApplicationExitCode);
         }
 
         public static void SetAppTheme(BunnyTheme theme) {
@@ -118,7 +101,5 @@ namespace Bunny {
         }
 
         #endregion
-
-        private void OnAppExit(object sender, ExitEventArgs e) { }
     }
 }

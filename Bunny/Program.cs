@@ -27,16 +27,7 @@ namespace BunnySrv {
                 });
             });
 
-            BunnyLicenseConfig licenseConfig = BunnyLicenseConfig.Load();
-            if(licenseConfig.Licenses.Count == 0) {
-                byte[] tokenBytes = new byte[32];
-                Random.Shared.NextBytes(tokenBytes);
-
-                OnceAdminAccountToken = tokenBytes.ByteArrayToString();
-
-                string filePath = Path.Combine(Constants.AdminOnceBasePath, "admin-once.txt");
-                File.WriteAllText(filePath, $"https://{Constants.CurrentDomain}/admin/once/{OnceAdminAccountToken}");
-            }
+            CreateAdminOnceFile();
 
             var app = builder.Build();
 
@@ -53,6 +44,19 @@ namespace BunnySrv {
             app.MapRazorPages();
             app.MapControllers();
             app.Run();
+        }
+
+        private static void CreateAdminOnceFile() {
+            BunnyLicenseConfig licenseConfig = BunnyLicenseConfig.Load();
+            if(licenseConfig.Licenses.Count == 0) {
+                byte[] tokenBytes = new byte[32];
+                Random.Shared.NextBytes(tokenBytes);
+
+                OnceAdminAccountToken = tokenBytes.ByteArrayToString();
+
+                string filePath = Path.Combine(Constants.AdminOnceBasePath, "admin-once.txt");
+                File.WriteAllText(filePath, $"https://{Constants.CurrentDomain}/admin/once/{OnceAdminAccountToken}");
+            }
         }
     }
 }

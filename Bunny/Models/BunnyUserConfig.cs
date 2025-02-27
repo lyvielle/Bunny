@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace BunnySrv.Models {
     public class BunnyUserConfig : IConfig {
-        private static readonly ConfigLoader<BunnyUserConfig> _Loader = new("users.cfg");
+        private static readonly ConfigLoader<BunnyUserConfig> _Loader = new("users.cfg") { IsEncrypted = true };
         private static readonly object _Lock = new();
 
         [JsonInclude]

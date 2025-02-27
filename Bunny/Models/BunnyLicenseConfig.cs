@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace BunnySrv.Models {
     public class BunnyLicenseConfig : IConfig {
-        private static readonly ConfigLoader<BunnyLicenseConfig> _Loader = new("licenses.cfg");
+        private static readonly ConfigLoader<BunnyLicenseConfig> _Loader = new("licenses.cfg") { IsEncrypted = true };
         private static readonly object _Lock = new();
 
         [JsonInclude]

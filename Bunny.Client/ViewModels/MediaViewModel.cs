@@ -127,8 +127,13 @@ namespace Bunny.ViewModels {
                 BunnyDisplayContent displayContent = new(mediaDescriptor, fileInfo);
 
                 fileInfo.Media = mediaDescriptor;
-
                 displayContents.Add(displayContent);
+            }
+
+            foreach(BunnyFileInfo file in _Config.Files.ToList()) {
+                if(!mediaResult.Result.Any(x => x.FileName == file.Media.FileName)) {
+                    _Config.DeleteFile(file.Media.FileName); // Delete dead entries
+                }
             }
 
             _Config.Save(); // Refresh config media

@@ -32,6 +32,7 @@
                 <RowDefinition Height="40"/>
                 <RowDefinition Height="40"/>
                 <RowDefinition Height="40"/>
+                <RowDefinition Height="40"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
@@ -59,11 +60,14 @@
 
             <TextBlock Grid.Row="5"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
-                       Text="Upload date:"/>
+                       Text="Uploader name:"/>
             <TextBlock Grid.Row="6"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
-                       Text="Download date:"/>
+                       Text="Upload date:"/>
             <TextBlock Grid.Row="7"
+                       HorizontalAlignment="Left" VerticalAlignment="Center"
+                       Text="Download date:"/>
+            <TextBlock Grid.Row="8"
                        HorizontalAlignment="Left" VerticalAlignment="Center"
                        Text="Local path:"/>
 
@@ -100,18 +104,25 @@
             <ui:TextBlock Grid.Row="5" Grid.Column="1"
                           Margin="10,0" HorizontalAlignment="Left"
                           VerticalAlignment="Center"
+                          d:Text="Chloe" FontSize="14"
+                          Text="{Binding FileInfo.Media.UploaderName, Mode=OneWay}"
+                          TextTrimming="CharacterEllipsis"/>
+
+            <ui:TextBlock Grid.Row="6" Grid.Column="1"
+                          Margin="10,0" HorizontalAlignment="Left"
+                          VerticalAlignment="Center"
                           d:Text="26/11/2024 18:06" FontSize="14"
                           Text="{Binding FileInfo.UploadDate, Mode=OneWay}"
                           TextTrimming="CharacterEllipsis"/>
 
-            <ui:TextBlock Grid.Row="6" Grid.Column="1"
+            <ui:TextBlock Grid.Row="7" Grid.Column="1"
                           Margin="10,0" HorizontalAlignment="Left"
                           VerticalAlignment="Center"
                           d:Text="29/11/2024 13:02" FontSize="14"
                           Text="{Binding FileInfo.DownloadDate, Mode=OneWay}"
                           TextTrimming="CharacterEllipsis"/>
 
-            <ui:TextBox Grid.Row="7" Grid.Column="1"
+            <ui:TextBox Grid.Row="8" Grid.Column="1"
                         Height="38"
                         Margin="10,0" HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
@@ -119,7 +130,7 @@
                         IsReadOnlyCaretVisible="True"
                         Text="{Binding FileInfo.LocalPath, Mode=OneWay}"/>
 
-            <ui:Button Grid.Row="7" Grid.Column="2"
+            <ui:Button Grid.Row="8" Grid.Column="2"
                        Width="40" Height="38"
                        Command="{Binding OpenLocalFileCommand, Mode=OneWay}"
                        FontSize="17"

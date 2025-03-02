@@ -32,14 +32,22 @@ namespace BunnySrv.Models {
             if(File.Exists(ConfigPath)) {
                 string cfgJson;
                 if(IsEncrypted) {
-                    using Aes aes = Aes.Create();
-                    aes.Key = Constants.FileKey;
-                    aes.IV = Constants.FileIV;
-
                     byte[] cfgBytes = File.ReadAllBytes(ConfigPath);
+                    try {
+                        using Aes aes = Aes.Create();
+                        aes.Key = Constants.FileKey;
+                        aes.IV = Constants.FileIV;
 
-                    cfgBytes = aes.DecryptCbc(cfgBytes, aes.IV);
-                    cfgJson = Encoding.UTF8.GetString(cfgBytes);
+                        cfgBytes = aes.DecryptCbc(cfgBytes, aes.IV);
+                        cfgJson = Encoding.UTF8.GetString(cfgBytes);
+                    } catch(Exception) {
+                        try {
+                            cfgJson = File.ReadAllText(ConfigPath);
+                            JsonDocument.Parse(cfgJson);
+                        } catch(Exception) {
+                            return _Instance ??= new T();
+                        }
+                    }
                 } else {
                     cfgJson = File.ReadAllText(ConfigPath);
                 }

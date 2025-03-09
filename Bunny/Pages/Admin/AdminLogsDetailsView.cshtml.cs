@@ -32,8 +32,8 @@ namespace BunnySrv.Pages.Admin {
                 return Redirect("/admin/login");
             }
 
-            FileInfo fInfo = new($"./{file}");
-            if(!fInfo.Exists) {
+            FileInfo fileInfo = new($"./{file}");
+            if(!fileInfo.Exists) {
                 string[] logFiles = Directory.GetFiles("./", "bunnysrv_*.log", SearchOption.AllDirectories);
                 string? logFilePath = logFiles.FirstOrDefault(x => x.EndsWith(file));
                 
@@ -41,14 +41,16 @@ namespace BunnySrv.Pages.Admin {
                     return BadRequest(new { Reason = "Log file not found" });
                 }
 
-                fInfo = new(logFilePath);
+                fileInfo = new(logFilePath);
             }
 
             try {
-                ByteSize logFileSize = ByteSize.FromBytes(fInfo.Length);
+                ByteSize logFileSize = ByteSize.FromBytes(fileInfo.Length);
 
-                LogText = System.IO.File.ReadAllText(fInfo.FullName);
-                LogFileName = fInfo.Name;
+                var logEntries = LogParser.ParseLogs(System.IO.File.ReadAllLines(fileInfo.FullName));
+
+                LogText = string.Join('\n', logEntries.Select(x => x.ToString().Trim()));
+                LogFileName = fileInfo.Name;
                 LogFileSize = $"{logFileSize.LargestWholeNumberDecimalValue} {logFileSize.LargestWholeNumberDecimalSymbol}";
             } catch(Exception) {
                 return BadRequest(new { Reason = "Unable to open log file" });

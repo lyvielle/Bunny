@@ -47,7 +47,7 @@ namespace BunnySrv.Pages.Admin {
                 } catch(Exception) { }
             }
 
-            ServerLogFiles = [.. ServerLogFiles.OrderBy(x => x.FileName)];
+            ServerLogFiles = [.. ServerLogFiles.OrderBy(x => x.FileName).Reverse()];
 
             return Page();
         }

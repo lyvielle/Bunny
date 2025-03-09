@@ -82,6 +82,9 @@ namespace Bunny.Models {
         protected string _FileProgressSpeed = "N/A";
 
         [ObservableProperty]
+        protected double _FileProgressSpeedValue = 0;
+
+        [ObservableProperty]
         protected string _FailReason = string.Empty;
 
         protected TimeSpan? _ElapsedTime = null;
@@ -175,9 +178,39 @@ namespace Bunny.Models {
 
                 ByteSize byteSize = ByteSize.FromBytes(difference);
                 FileProgressSpeed = $"{Math.Round(byteSize.LargestWholeNumberDecimalValue, 2)}{byteSize.LargestWholeNumberDecimalSymbol} / s";
+                FileProgressSpeedValue = difference;
 
                 position = newPosition;
                 OnPropertyChanged(nameof(ProgressSizeStr));
+            }
+        }
+
+        protected readonly object _NowLock = new();
+
+        public string GetFileProgressSpeedNow() {
+            lock(_NowLock) {
+                if(FileProgressSpeedValue == 0) {
+                    ByteSize byteSize = ByteSize.FromBytes(_FilePosition);
+                    return $"{Math.Round(byteSize.LargestWholeNumberDecimalValue, 2)}{byteSize.LargestWholeNumberDecimalSymbol} / s";
+                } else {
+                    return FileProgressSpeed;
+                }
+            }
+        }
+
+        public double GetFileProgressSpeedValueNow() {
+            lock(_NowLock) {
+                if(FileProgressSpeedValue == 0) {
+                    return _FilePosition;
+                } else {
+                    return FileProgressSpeedValue;
+                }
+            }
+        }
+
+        public double GetFilePositionNow() {
+            lock(_NowLock) {
+                return _FilePosition;
             }
         }
 

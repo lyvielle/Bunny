@@ -52,7 +52,7 @@ namespace BunnySrv.Controllers
 
                 file.FileName = requestContent.FileNameNew;
 
-                BunnyAccessDescriptor? accessDescriptor = config.GetAccessDescriptorByFileName(requestContent.FileNameNew);
+                BunnyAccessDescriptor? accessDescriptor = config.GetAccessDescriptorByFileName(requestContent.FileNameOld);
                 if(accessDescriptor != null) {
                     accessDescriptor.FileName = requestContent.FileNameNew;
                 }

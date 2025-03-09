@@ -1,4 +1,5 @@
-﻿using Bunny.Shared;
+﻿using Bunny.Extensions;
+using Bunny.Shared;
 using Bunny.Shared.Models;
 using Bunny.Shared.Requests;
 using Bunny.Shared.Responses;
@@ -10,7 +11,8 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace Bunny.Models {
+namespace Bunny.Models
+{
     public partial class BunnyConnector : ObservableObject, IDisposable {
         protected const int ChunkSize = 4000000; // 4Mb
 
@@ -199,6 +201,37 @@ namespace Bunny.Models {
                 return new BunnyResult<MediaDescriptor[]>() {
                     Success = false
                 };
+            }
+        }
+
+        /// <summary>
+        /// Renames a media
+        /// </summary>
+        /// <param name="mediaNameOld"></param>
+        /// <param name="mediaNameNew"></param>
+        /// <returns></returns>
+        public async Task<BunnyResult<MediaDescriptor>> RenameMediaAsync(string mediaNameOld, string mediaNameNew) {
+            if(!IsConnected) {
+                throw new InvalidOperationException("Connector is not connected!");
+            }
+
+            try {
+                FileRenameRequestContent requestContent = new() {
+                    FileNameOld = mediaNameOld,
+                    FileNameNew = mediaNameNew
+                };
+
+                using HttpRequestMessage requestMessage = new(HttpMethod.Get, "api/rename") {
+                    Headers = {
+                        { HeaderNames.ContentNames.RenameContent, JsonSerializer.Serialize(requestContent) }
+                    }
+                };
+
+                using HttpResponseMessage responseMessage = await _HttpClient.SendAsync(requestMessage).ConfigureAwait(false);
+                return await responseMessage.AsBunnyResultAsync<MediaDescriptor>(failBehaviour: BunnyFailBehaviour.FailOnDeserializationFailure);
+            } catch(Exception ex) {
+                Debug.WriteLine(ex);
+                return BunnyResult<MediaDescriptor>.CreateFailureResult(ex.Message);
             }
         }
 

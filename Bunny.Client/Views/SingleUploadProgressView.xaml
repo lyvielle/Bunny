@@ -1,0 +1,79 @@
+﻿<UserControl x:Class="Bunny.Views.SingleUploadProgressView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:Bunny.Converters" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:gif="http://wpfanimatedgif.codeplex.com" xmlns:livechart="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:local="clr-namespace:Bunny.Views" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:viewmodels="clr-namespace:Bunny.ViewModels"
+             d:Background="White"
+             d:DataContext="{d:DesignInstance Type=viewmodels:SingleUploadViewModel}"
+             d:DesignHeight="450" d:DesignWidth="800"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <converters:IsEqualToVisibilityConverter x:Key="IsEqualToVisibilityConverter"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ui:TextBlock Margin="7,5" HorizontalAlignment="Left"
+                      VerticalAlignment="Center">
+            <Run Text="Estimated time:"/>
+            <Run d:Text="N/A" Text="{Binding EstimatedTime}"/>
+        </ui:TextBlock>
+
+        <ui:TextBlock HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Run d:Text="67,2Kb" Text="{Binding Operation.ProgressSizeStr, Mode=OneWay}"/>
+            <Run Text="/"/>
+            <Run d:Text="23Mb" Text="{Binding Operation.FileSizeStr, Mode=OneWay}"/>
+            <Run Text=" ("/>
+            <Run d:Text="10" Text="{Binding Operation.Progress, Mode=OneWay}"/>
+            <Run Text="%)"/>
+        </ui:TextBlock>
+
+        <!--  Margin="-10,-10,-40,-10"  -->
+        <livechart:CartesianChart x:Name="chart"
+                                  Grid.Row="1"
+                                  Margin="-10,-10,-20,-5"
+                                  BorderBrush="{StaticResource BunnyBrushPrimaryUnselected}"
+                                  BorderThickness="0" LegendPosition="Hidden"
+                                  Series="{Binding Series}"
+                                  XAxes="{Binding XAxes}"
+                                  YAxes="{Binding YAxes}"
+                                  ZoomMode="None"/>
+
+        <ui:Button Grid.Row="2"
+                   Width="150"
+                   Margin="10" HorizontalAlignment="Right"
+                   VerticalAlignment="Center"
+                   Command="{Binding CancelUploadCommand, Mode=OneWay}"
+                   Content="Cancel"/>
+
+        <Rectangle Grid.Row="0" Grid.RowSpan="99"
+                   Grid.ColumnSpan="99"
+                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                   d:Visibility="Collapsed"
+                   Fill="{DynamicResource BunnyBrushPrimaryBackground}"
+                   Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource IsEqualToVisibilityConverter}, ConverterParameter=True}"/>
+
+        <StackPanel Grid.Row="0" Grid.RowSpan="99"
+                    Grid.ColumnSpan="99"
+                    Margin="0,-10,0,0" HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    d:Visibility="Collapsed" Orientation="Vertical"
+                    Visibility="{Binding IsLoading, Mode=OneWay, Converter={StaticResource IsEqualToVisibilityConverter}, ConverterParameter=True}">
+            <Image Grid.Row="1" Grid.RowSpan="99"
+                   Grid.ColumnSpan="99"
+                   Height="150"
+                   Margin="0,10"
+                   gif:ImageBehavior.AnimatedSource="/Bunny;component/Resources/loading-spinner.gif"/>
+            <ui:TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                          FontSize="17" FontWeight="Medium"
+                          Text="{Binding LoadingStatus, Mode=OneWay}"
+                          TextAlignment="Center"/>
+        </StackPanel>
+
+    </Grid>
+</UserControl>

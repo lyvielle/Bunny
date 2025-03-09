@@ -159,6 +159,10 @@
                                                   Header="Open local folder"
                                                   Icon="{ui:SymbolIcon Symbol=Folder16}"
                                                   Visibility="{Binding FileInfo.ExistsLocally, Mode=OneWay, Converter={StaticResource IsEqualToVisibilityConverter}, ConverterParameter=True}"/>
+                                        <MenuItem Command="{Binding PlacementTarget.Tag.RenameMediaCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ContextMenu}}, Mode=OneWay}"
+                                                  CommandParameter="{Binding}"
+                                                  Header="Rename file"
+                                                  Icon="{ui:SymbolIcon Symbol=Pen16}"/>
                                         <MenuItem Command="{Binding PlacementTarget.Tag.DeleteLocalMediaCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ContextMenu}}, Mode=OneWay}"
                                                   CommandParameter="{Binding}"
                                                   Header="Delete locally"

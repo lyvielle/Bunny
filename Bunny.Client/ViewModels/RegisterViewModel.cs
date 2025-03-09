@@ -1,4 +1,5 @@
-﻿using Bunny.Models;
+﻿using Bunny.Extensions;
+using Bunny.Models;
 using Bunny.Shared.Extensions;
 using Bunny.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,7 +8,8 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Configuration;
 
-namespace Bunny.ViewModels {
+namespace Bunny.ViewModels
+{
     public partial class RegisterViewModel : ObservableValidator {
 
         public event EventHandler? OnRegistered;
@@ -103,16 +105,12 @@ namespace Bunny.ViewModels {
             if(registerResult.Success) {
                 BunnyMessageBox.ShowDialog(
                     title: "Success",
-                    description: "License key accepted",
+                    description: "License key accepted.",
                     buttons: BunnyButtons.Ok);
 
                 OnRegistered?.Invoke(this, EventArgs.Empty);
             } else {
-                BunnyMessageBox.ShowDialog(
-                    title: "Error",
-                    description: "Unable to create account. " + (registerResult.HasFailReason ? registerResult.FailReason + "." : "An unknown error ocurred."),
-                    buttons: BunnyButtons.Ok);
-
+                registerResult.ShowResultMessage("Unable to create account.", fallbackReason: "An unknown error occurred.");
                 IsReadOnly = false;
             }
         }

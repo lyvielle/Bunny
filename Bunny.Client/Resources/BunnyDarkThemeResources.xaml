@@ -14,7 +14,7 @@
     <Color x:Key="BunnyColorPrimaryForeground">#333333</Color>
     <SolidColorBrush x:Key="BunnyBrushPrimaryForeground" Color="{DynamicResource BunnyColorPrimaryForeground}"/>
 
-    <Color x:Key="BunnyColorPrimaryBackground">#FFFFFF</Color>
+    <Color x:Key="BunnyColorPrimaryBackground">#fafafa</Color>
     <SolidColorBrush x:Key="BunnyBrushPrimaryBackground" Color="{DynamicResource BunnyColorPrimaryBackground}"/>
 
     <Color x:Key="BunnyColorPrimaryHighlight">#D8A9F7</Color>
@@ -25,4 +25,7 @@
 
     <Color x:Key="BunnyColorSecondaryUnselected">#F0F0F0</Color>
     <SolidColorBrush x:Key="BunnyBrushSecondaryUnselected" Color="{StaticResource BunnyColorSecondaryUnselected}"/>
+
+    <Color x:Key="BunnyColorPrimaryAccent">#FADBE0</Color>
+    <SolidColorBrush x:Key="BunnyBrushPrimaryAccent" Color="{StaticResource BunnyColorPrimaryAccent}"/>
 </ResourceDictionary>

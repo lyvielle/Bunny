@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel;
 using System.Configuration;
+using Bunny.Extensions;
 
 namespace Bunny.ViewModels {
     public partial class LoginViewModel : ObservableValidator {
@@ -63,7 +64,7 @@ namespace Bunny.ViewModels {
 
         public bool CanLogin {
             get {
-                return !IsReadOnly && !HasErrors 
+                return !IsReadOnly && !HasErrors
                     && !string.IsNullOrWhiteSpace(Email) && !string.IsNullOrWhiteSpace(PasswordText) && !string.IsNullOrWhiteSpace(LicenseKey);
             }
         }
@@ -93,11 +94,7 @@ namespace Bunny.ViewModels {
             if(loginResult.Success) {
                 OnLogin?.Invoke(this, EventArgs.Empty);
             } else {
-                BunnyMessageBox.ShowDialog(
-                    title: "Error",
-                    description: "Unable to log into account. " + (loginResult.HasFailReason ? loginResult.FailReason + "." : "An unknown error ocurred."),
-                    buttons: BunnyButtons.Ok);
-
+                loginResult.ShowResultMessage("Unable to log into account.", fallbackReason: "An unknown error occurred.");
                 IsReadOnly = false;
             }
         }

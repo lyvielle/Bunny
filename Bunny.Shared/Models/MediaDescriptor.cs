@@ -48,5 +48,18 @@ namespace Bunny.Shared.Models {
 
             return descriptor;
         }
+
+        /// <summary>
+        /// This does not unpublish the media! It only sets It's properties to an unpublished state.
+        /// </summary>
+        public void SetStateToUnpublished() {
+            IsPublished = false;
+            PublicAccessId = null;
+            PublicAccessStartTime = null;
+            PublicAccessEndTime = null;
+            IsPasswordProtected = false;
+            ServeMimeType = false;
+            ServeFileName = false;
+        }
     }
 }

@@ -11,7 +11,7 @@
     <ApplicationIcon>bunny-icon.ico</ApplicationIcon>
     <AssemblyVersion>2025.1.0.6</AssemblyVersion>
     <FileVersion>2025.1.0.6</FileVersion>
-    <Version>2025.1.1.1</Version>
+    <Version>2025.1.0.9</Version>
     <BaseOutputPath></BaseOutputPath>
   </PropertyGroup>
 
@@ -33,6 +33,7 @@
     <None Remove="Resources\cinnamoroll-sleeping.png" />
     <None Remove="Resources\cinnamoroll-umbrella.png" />
     <None Remove="Resources\cinnamoroll-waving.png" />
+    <None Remove="Resources\copy-clipboard-icon.png" />
     <None Remove="Resources\error.png" />
     <None Remove="Resources\info-icon.png" />
     <None Remove="Resources\info.png" />
@@ -48,6 +49,8 @@
     <None Remove="Resources\status-download.gif" />
     <None Remove="Resources\status-failed.gif" />
     <None Remove="Resources\status-notstarted.gif" />
+    <None Remove="Resources\status-password-protected.png" />
+    <None Remove="Resources\status-unprotected.png" />
     <None Remove="Resources\status-upload.gif" />
     <None Remove="Resources\unpublish-icon.png" />
     <None Remove="Resources\update-icon.png" />
@@ -62,6 +65,9 @@
     <PackageReference Include="ByteSize" Version="2.1.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Hardware.Info" Version="101.0.1" />
+    <PackageReference Include="LiveChartsCore" Version="2.0.0-rc5.4" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView" Version="2.0.0-rc5.4" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc5.4" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <PackageReference Include="WPF-UI" Version="3.0.5" />
     <PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
@@ -80,6 +86,7 @@
     <Resource Include="Resources\cinnamoroll-sleeping.png" />
     <Resource Include="Resources\cinnamoroll-umbrella.png" />
     <Resource Include="Resources\cinnamoroll-waving.png" />
+    <Resource Include="Resources\copy-clipboard-icon.png" />
     <Resource Include="Resources\error.png" />
     <Resource Include="Resources\info-icon.png" />
     <Resource Include="Resources\info.png" />
@@ -95,6 +102,8 @@
     <Resource Include="Resources\status-download.gif" />
     <Resource Include="Resources\status-failed.gif" />
     <Resource Include="Resources\status-notstarted.gif" />
+    <Resource Include="Resources\status-password-protected.png" />
+    <Resource Include="Resources\status-unprotected.png" />
     <Resource Include="Resources\status-upload.gif" />
     <Resource Include="Resources\unpublish-icon.png" />
     <Resource Include="Resources\update-icon.png" />

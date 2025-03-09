@@ -1,4 +1,5 @@
-﻿using Bunny.Models;
+﻿using Bunny.Extensions;
+using Bunny.Models;
 using Bunny.Shared.Extensions;
 using Bunny.ViewModels;
 using Bunny.Views;
@@ -7,7 +8,8 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace Bunny {
+namespace Bunny
+{
     public partial class MainWindowViewModel : ObservableObject, IDisposable {
         [ObservableProperty]
         protected FrameworkElement _ViewComponent = new LoadingView();
@@ -79,10 +81,7 @@ namespace Bunny {
                     BunnyResult loginResult = await _Connector.LoginAsync(config.LicenseToken, config.CredentialsEmail, config.CredentialsToken);
                     if(!loginResult.Success) {
                         await _Dispatcher.InvokeAsync(() => {
-                            BunnyMessageBox.ShowDialog(
-                                title: "Error",
-                                description: "Unable to automatically login. " + (loginResult.HasFailReason ? loginResult.FailReason + "." : "An unknown error occurred."),
-                                buttons: BunnyButtons.Ok);
+                            loginResult.ShowResultMessage("Unable to automatically login.", fallbackReason: "An unknown error occurred.");
                         });
 
                         await NavigateToAsync(nameof(LoginView));

@@ -1,23 +1,24 @@
 ﻿using System.Net.Http;
 using System.Net.Http.Json;
+using Bunny.Models;
 
-namespace Bunny.Models {
-    public enum BunnyFailBehaviour { 
+namespace Bunny.Extensions {
+    public enum BunnyFailBehaviour {
         FailOnErrorCode,
         FailOnDeserializationFailure
     }
 
     public static class HttpResponseExtensions {
-        public record class FailReasonResponse(string Reason);
+        public record class ReasonResponse(string Reason);
 
         public static async Task<BunnyResult> AsBunnyResultAsync(this HttpResponseMessage responseMessage) {
             if(responseMessage.IsSuccessStatusCode) {
                 return BunnyResult.CreateSuccessResult();
             } else {
                 try {
-                    FailReasonResponse? failResponse = await responseMessage.Content.ReadFromJsonAsync<FailReasonResponse>();
-                    if(failResponse != null) {
-                        return BunnyResult.CreateFailureResult(failResponse.Reason);
+                    ReasonResponse? reasonResponse = await responseMessage.Content.ReadFromJsonAsync<ReasonResponse>();
+                    if(reasonResponse != null) {
+                        return BunnyResult.CreateFailureResult(reasonResponse.Reason);
                     }
                 } catch(Exception) { }
 
@@ -35,15 +36,15 @@ namespace Bunny.Models {
                             Result = resultObject
                         };
                     }
-                } catch(Exception) {  }
+                } catch(Exception) { }
             }
 
-            return new BunnyResult<T>() { Success = false, FailReason = (await responseMessage.GetFailReasonAsync()) ?? string.Empty };
+            return new BunnyResult<T>() { Success = false, Reason = await responseMessage.GetFailReasonAsync() ?? string.Empty };
         }
 
         public static async Task<string?> GetFailReasonAsync(this HttpResponseMessage responseMessage) {
             try {
-                FailReasonResponse? failResponse = await responseMessage.Content.ReadFromJsonAsync<FailReasonResponse>();
+                ReasonResponse? failResponse = await responseMessage.Content.ReadFromJsonAsync<ReasonResponse>();
                 if(failResponse != null) {
                     return failResponse.Reason;
                 }

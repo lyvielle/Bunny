@@ -1,4 +1,5 @@
-﻿using Bunny.Models;
+﻿using Bunny.Extensions;
+using Bunny.Models;
 using Bunny.Shared.Models;
 using Bunny.Views;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,6 +9,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -461,35 +463,60 @@ namespace Bunny.ViewModels {
         }
 
         [RelayCommand]
-        protected async Task CopyPublicLinkAsync(BunnyDisplayContent displayContent) {
-            if(!displayContent.Media.IsPublished) {
+        protected async Task RenameMediaAsync(BunnyDisplayContent content) {
+            if(BunnyRenameBox.ShowDialog(content.Media.FileName, out string newMediaName)) {
+                BunnyResult<MediaDescriptor> renameResult = await _Connector.RenameMediaAsync(content.Media.FileName, newMediaName);
+
+                if(renameResult.Success && renameResult.Result != null) {
+                    BunnyFileInfo fileInfo = _Config.GetFile(content.Media.FileName)!;
+                    renameResult.Result.CopyTo(content.Media).CopyTo(fileInfo.Media);
+
+                    _Config.AddOrOverwriteFile(fileInfo);
+                    _Config.Save();
+
+                    await RefreshMediaAsync(content);
+                } else {
+                    renameResult.ShowResultMessage(message: "Unable to rename file", fallbackReason: "An unknown error occurred", dispatcher: _Dispatcher);
+                }
+            }
+        }
+
+        [RelayCommand]
+        protected async Task CopyPublicLinkAsync(BunnyDisplayContent content) {
+            if(!content.Media.IsPublished) {
                 return;
             }
 
-            if(string.IsNullOrWhiteSpace(displayContent.Media.PublicAccessId)) {
+            if(string.IsNullOrWhiteSpace(content.Media.PublicAccessId)) {
                 BunnyMessageBox.ShowDialog(
                     "Error", 
-                    $"Missing public access id for file '{displayContent.Media.FileName}'", 
+                    $"Missing public access id for file '{content.Media.FileName}'", 
                     BunnyButtons.Ok);
                 return;
             }
 
-            if(displayContent.Media.PublicAccessEndTime.HasValue && displayContent.Media.PublicAccessEndTime.Value < DateTime.Now) {
+            if(content.Media.PublicAccessEndTime.HasValue && content.Media.PublicAccessEndTime.Value < DateTime.Now) {
                 BunnyMessageBox.ShowDialog(
                     "Link expired", 
-                    $"The public link for the file '{displayContent.Media.FileName}' expired on {displayContent.Media.PublicAccessEndTime.Value:g}", 
+                    $"The public link for the file '{content.Media.FileName}' expired on {content.Media.PublicAccessEndTime.Value:g}", 
                     BunnyButtons.Ok);
-                displayContent.Media.IsPublished = false;
-                displayContent.Media.PublicAccessId = null;
+                content.Media.SetStateToUnpublished();
                 
-                await RefreshMediaAsync(displayContent);
+                await RefreshMediaAsync(content);
                 return;
             }
 
-            if(displayContent.Media.IsPasswordProtected) {
-                Clipboard.SetText($"{Constants.BaseUrl}file/protected/access?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
-            } else {
-                Clipboard.SetText($"{Constants.BaseUrl}file?id={displayContent.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+            try {
+                if(content.Media.IsPasswordProtected) {
+                    Clipboard.SetText($"{Constants.BaseUrl}file/protected/access?id={content.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+                } else {
+                    Clipboard.SetText($"{Constants.BaseUrl}file?id={content.Media.PublicAccessId}", TextDataFormat.UnicodeText);
+                }
+            } catch(Exception) {
+                BunnyMessageBox.ShowDialog(
+                    title: "Error",
+                    description: "Unable to copy link to clipboard.",
+                    buttons: BunnyButtons.Ok);
             }
         }
 

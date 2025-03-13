@@ -65,11 +65,11 @@ namespace BunnySrv.Controllers {
 
                 Response.Cookies.Append(Constants.CookieUserSessionId, session.SessionId);
 
-                _Logger.LogInformation("User {username} ({hwid}) logged in from {ipAddress} (session: {sessionId})", user.Username, user.Hwid, sourceAddress, session.SessionId);
+                _Logger.LogInformation("User '{username}' logged in from '{ipAddress}'", user.Username, sourceAddress);
                 
                 return Ok(ResponseObjectFactory.CreateUIDLoginResponse(user.UserID, session.SessionId));
             } catch(Exception ex) {
-                _Logger.LogError(ex, "Unable to login user, requesting from {ipAddress}", sourceAddress);
+                _Logger.LogError(ex, "Unable to login user, requesting from '{ipAddress}'", sourceAddress);
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }

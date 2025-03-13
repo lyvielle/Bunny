@@ -118,7 +118,7 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Requested file is password protected" });
                 }
 
-                _Logger.Log(LogLevel.Information, "{ipAddress} is downloading {fileName} from public link", Request.GetIpAddress() ?? "N/A", accessDescriptor.FileName);
+                _Logger.Log(LogLevel.Information, "'{ipAddress}' is downloading {fileName} from public link", Request.GetIpAddress() ?? "N/A", accessDescriptor.FileName);
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
 
@@ -177,7 +177,7 @@ namespace BunnySrv.Controllers {
                     return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Session source address does not match up with current address" });
                 }
 
-                _Logger.Log(LogLevel.Information, "{ipAddress} is downloading secure file {fileName} from public link, session validated", sourceAddress, accessDescriptor.FileName);
+                _Logger.Log(LogLevel.Information, "'{ipAddress}' is downloading password protected file '{fileName}' from public link", sourceAddress, accessDescriptor.FileName);
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
 

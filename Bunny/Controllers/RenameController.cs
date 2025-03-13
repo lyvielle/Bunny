@@ -34,7 +34,7 @@ namespace BunnySrv.Controllers
                 string pathOld = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameOld));
                 string pathNew = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameNew));
 
-                _Logger.LogInformation("User '{username}' renames file '{fileNameOld}' to '{fileNameNew}'", authSession.User.Username, pathOld, pathNew);
+                _Logger.LogInformation("User '{username}' renames file '{fileNameOld}' to '{fileNameNew}'", authSession.User.Username, requestContent.FileNameOld, requestContent.FileNameNew);
 
                 if(!System.IO.File.Exists(pathOld)) {
                     config.DeleteFile(requestContent.FileNameOld);

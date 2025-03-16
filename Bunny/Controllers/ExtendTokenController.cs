@@ -1,7 +1,9 @@
-﻿using BunnySrv.Models;
+﻿using BunnySrv.Extensions;
+using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/license/extend")]
     public class ExtendTokenController(ILogger<ExtendTokenController> logger, SecureSessionController sessionController) : ControllerBase {

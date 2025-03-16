@@ -1,9 +1,12 @@
-﻿using BunnySrv.Models;
+﻿using BunnySrv.Extensions;
+using BunnySrv.Factories;
+using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("file")]
     public class PublicDownloadController(ILogger<PublicDownloadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -46,9 +49,7 @@ namespace BunnySrv.Controllers {
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath);
 
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.FileKey;
-                aes.IV = Constants.FileIV;
+                using Aes aes = AesFactory.CreateFileAes();
 
                 using ICryptoTransform decryptor = aes.CreateDecryptor();
                 using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
@@ -122,9 +123,7 @@ namespace BunnySrv.Controllers {
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
 
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.FileKey;
-                aes.IV = Constants.FileIV;
+                using Aes aes = AesFactory.CreateFileAes();
 
                 using ICryptoTransform decryptor = aes.CreateDecryptor();
                 using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
@@ -154,7 +153,7 @@ namespace BunnySrv.Controllers {
                     return StatusCode(StatusCodes.Status500InternalServerError, new { Reason = "Unable to detect source address" });
                 }
 
-                string? sessionid = Request.Cookies[Constants.CookieSecureDownloadSessionId];
+                string? sessionid = Request.Cookies[AppConfig.CookieSecureDownloadSessionId];
                 if(string.IsNullOrWhiteSpace(sessionid)) {
                     return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Invalid session id" });
                 }
@@ -181,14 +180,12 @@ namespace BunnySrv.Controllers {
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
 
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.FileKey;
-                aes.IV = Constants.FileIV;
+                using Aes aes = AesFactory.CreateFileAes();
 
                 using ICryptoTransform decryptor = aes.CreateDecryptor();
                 using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
 
-                Response.Cookies.Delete(Constants.CookieSecureDownloadSessionId);
+                Response.Cookies.Delete(AppConfig.CookieSecureDownloadSessionId);
 
                 Response.StatusCode = StatusCodes.Status200OK;
                 Response.ContentType = "application/octet-stream";
@@ -240,7 +237,7 @@ namespace BunnySrv.Controllers {
             }
 
             using MediaFileResolver mediaResolver = new();
-            physicalFilePath = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(accessDescriptor.FileName));
+            physicalFilePath = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(accessDescriptor.FileName));
 
             if(!System.IO.File.Exists(physicalFilePath)) {
                 config.DeleteAccessDescriptor(accessDescriptor);

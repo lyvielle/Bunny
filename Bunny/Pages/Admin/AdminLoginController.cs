@@ -1,9 +1,11 @@
 ﻿using Bunny.Shared.Extensions;
+using BunnySrv.Extensions;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Pages.Admin {
+namespace BunnySrv.Pages.Admin
+{
     [ApiController]
     [Route("/api/admin/login")]
     public class AdminLoginController(ILogger<AdminLoginController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -49,7 +51,7 @@ namespace BunnySrv.Pages.Admin {
                 WebUserSession webSession = new(user.Hwid, user.UserID, sourceAddress, userAgent);
                 SecureSession<WebUserSession> session = _SessionController.CreateSession(value: webSession, singleResolve: false, TimeSpan.FromMinutes(30));
                 
-                Response.Cookies.Append(Constants.CookieWebUserSessionId, session.SessionId);
+                Response.Cookies.Append(AppConfig.CookieWebUserSessionId, session.SessionId);
 
                 _Logger.LogInformation("Administrator '{username}' (email: '{email}') logged in from {ipAddress}", user.Username, user.Email, sourceAddress);
 

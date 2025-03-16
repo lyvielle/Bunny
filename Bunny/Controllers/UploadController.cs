@@ -1,3 +1,5 @@
+using BunnySrv.Extensions;
+using BunnySrv.Factories;
 using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
@@ -5,7 +7,8 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Net.Http.Headers;
 using System.Security.Cryptography;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
     public class UploadController(ILogger<UploadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -54,13 +57,13 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Cannot parse File-Size header value" });
                 }
 
-                MediaFileResolver.EnsurePathExists(Constants.TmpBasePath);
+                MediaFileResolver.EnsurePathExists(AppConfig.TmpBasePath);
 
                 using MediaFileResolver mediaResolver = new();
                 string encryptedName = mediaResolver.GetEncryptedFileName(fileName);
 
-                tmpPath = Path.Combine(Constants.TmpBasePath, encryptedName);
-                mediaPath = Path.Combine(Constants.MediaBasePath, encryptedName);
+                tmpPath = Path.Combine(AppConfig.TmpBasePath, encryptedName);
+                mediaPath = Path.Combine(AppConfig.MediaBasePath, encryptedName);
 
                 if(System.IO.File.Exists(mediaPath)) {
                     return BadRequest(new { Reason = "A file with the same name is already uploaded!" });
@@ -70,9 +73,7 @@ namespace BunnySrv.Controllers {
 
                 using FileStream baseWriteStream = System.IO.File.Create(tmpPath);
 
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.FileKey;
-                aes.IV = Constants.FileIV;
+                using Aes aes = AesFactory.CreateFileAes();
 
                 using ICryptoTransform encryptor = aes.CreateEncryptor();
                 using CryptoStream writeStream = new(baseWriteStream, encryptor, CryptoStreamMode.Write);

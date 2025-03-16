@@ -1,4 +1,6 @@
 ﻿using Bunny.Shared.Extensions;
+using BunnySrv.Extensions;
+using BunnySrv.Factories;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -62,7 +64,7 @@ namespace BunnySrv.Models {
             try {
                 byte[] passwordHashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(plainPassword));
                 for(int i = 0; i < passwordHashBytes.Length; i++) {
-                    passwordHashBytes[i] ^= Constants.PublicPasswordOffset[i];
+                    passwordHashBytes[i] ^= AppConfig.PublicPasswordOffset[i];
                 }
 
                 byte[] passwordSaltBytes;
@@ -73,11 +75,9 @@ namespace BunnySrv.Models {
                     Random.Shared.NextBytes(passwordSaltBytes);
                 }
 
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.UserKey;
-                aes.IV = passwordSaltBytes;
+                using Aes aes = AesFactory.Create(AppConfig.PublicPasswordUserKey, passwordSaltBytes);
 
-                passwordHashBytes = aes.EncryptCbc(passwordHashBytes, aes.IV);
+                passwordHashBytes = aes.EncryptCbc(passwordHashBytes);
 
                 passwordHash = passwordHashBytes.ByteArrayToString();
                 passwordSalt = passwordSaltBytes.ByteArrayToString();

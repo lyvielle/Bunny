@@ -1,12 +1,14 @@
+using BunnySrv.Extensions;
 using BunnySrv.Models;
 using BunnySrv.Utility;
 using ByteSizeLib;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Diagnostics;
 
-namespace BunnySrv.Pages {
+namespace BunnySrv.Pages
+{
     public class PublicDownloadModel : PageModel {
-        public string Domain { get; protected set; } = Constants.CurrentDomain;
+        public string Domain { get; protected set; } = AppConfig.CurrentDomain;
         public string Id { get; set; } = string.Empty;
 
         public string FileName { get; set; } = string.Empty;

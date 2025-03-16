@@ -1,11 +1,12 @@
 ﻿using Bunny.Shared;
+using BunnySrv.Models;
 using System.Text.Json;
 
-namespace BunnySrv.Models {
+namespace BunnySrv.Extensions {
     public static class RequestExtensions {
         public static string GetDomain(this HttpRequest request) {
             if(!request.Host.HasValue) {
-                return Constants.CurrentDomain;
+                return AppConfig.CurrentDomain;
             } else {
 #if DEBUG
                 if(request.Host.Value.StartsWith("localhost")) {
@@ -13,9 +14,9 @@ namespace BunnySrv.Models {
                 }
 #endif
 
-                return Constants.TrustedDomains.Contains(request.Host.Value, StringComparer.InvariantCultureIgnoreCase)
+                return AppConfig.TrustedDomains.Contains(request.Host.Value, StringComparer.InvariantCultureIgnoreCase)
                     ? request.Host.Value
-                    : Constants.CurrentDomain;
+                    : AppConfig.CurrentDomain;
             }
         }
 
@@ -98,7 +99,7 @@ namespace BunnySrv.Models {
                     return false;
                 }
 
-                string? sessionId = request.Cookies[Constants.CookieWebUserSessionId];
+                string? sessionId = request.Cookies[AppConfig.CookieWebUserSessionId];
                 if(string.IsNullOrWhiteSpace(sessionId)) {
                     return false;
                 }

@@ -59,7 +59,7 @@ namespace BunnySrv.Models {
 
                 byte[] pwdHash = inputHash.HexStringToByteArray();
                 for(int i = 0; i < pwdHash.Length; i++) {
-                    pwdHash[i] ^= Constants.PublicPasswordOffset[i];
+                    pwdHash[i] ^= AppConfig.PublicPasswordOffset[i];
                 }
 
                 transformedHash = pwdHash.ByteArrayToString();

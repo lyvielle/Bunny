@@ -1,10 +1,12 @@
 ﻿using Bunny.Shared;
 using Bunny.Shared.Extensions;
+using BunnySrv.Extensions;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Pages.Admin {
+namespace BunnySrv.Pages.Admin
+{
     [ApiController]
     [Route("api/admin/once")]
     public class AdminInitialRegistrationController(ILogger<AdminInitialRegistrationController> logger) : ControllerBase {

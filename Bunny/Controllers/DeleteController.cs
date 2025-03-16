@@ -1,9 +1,11 @@
 ﻿using Bunny.Shared;
+using BunnySrv.Extensions;
 using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
     public class DeleteController(ILogger<DeleteController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -18,7 +20,7 @@ namespace BunnySrv.Controllers {
                 }
 
                 using MediaFileResolver mediaResolver = new();
-                string filePath = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(fileName));
+                string filePath = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(fileName));
 
                 if(!System.IO.File.Exists(filePath)) {
                     return BadRequest();

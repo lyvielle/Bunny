@@ -59,8 +59,8 @@ namespace Bunny.ViewModels {
         public string PublicLink {
             get {
                 return MediaDescriptor.IsPasswordProtected
-                    ? "https://cutebunny.io/file/protected/access?id=" + MediaDescriptor.PublicAccessId
-                    : "https://cutebunny.io/file?id=" + MediaDescriptor.PublicAccessId;
+                    ? $"https://{Constants.BaseUrl}/file/protected/access?id=" + MediaDescriptor.PublicAccessId
+                    : $"https://{Constants.BaseUrl}/file?id=" + MediaDescriptor.PublicAccessId;
             }
         }
 

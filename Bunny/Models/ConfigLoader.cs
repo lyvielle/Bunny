@@ -2,6 +2,8 @@
 using System.Text.Json;
 using System.Text;
 using System.Security.Cryptography;
+using BunnySrv.Factories;
+using BunnySrv.Extensions;
 
 namespace BunnySrv.Models {
     public interface IConfig {
@@ -9,7 +11,7 @@ namespace BunnySrv.Models {
         public void Save();
     }
 
-    public class ConfigLoader<T>(string configName, string configBasePath = Constants.ConfigBasePath) where T : IConfig, new() {
+    public class ConfigLoader<T>(string configName, string configBasePath = AppConfig.ConfigBasePath) where T : IConfig, new() {
         private static T? _Instance = default;
 
         public bool IsEncrypted { get; set; } = false;
@@ -19,6 +21,44 @@ namespace BunnySrv.Models {
         public string ConfigPath {
             get {
                 return Path.Combine(ConfigBasePath, ConfigName);
+            }
+        }
+
+        private byte[] _EncryptionKey = [];
+        public byte[] EncryptionKey {
+            get {
+                if(_EncryptionKey.Length != 32) {
+                    _EncryptionKey = AppConfig.FileKey;
+                }
+
+                return _EncryptionKey;
+            }
+
+            set {
+                if(value.Length != 32) {
+                    throw new InvalidOperationException("Key length must be 32 bytes");
+                }
+
+                _EncryptionKey = value;
+            }
+        }
+
+        private byte[] _EncryptionIV = [];
+        public byte[] EncryptionIV {
+            get {
+                if(_EncryptionIV.Length != 16) {
+                    _EncryptionIV = AppConfig.FileIV;
+                }
+
+                return _EncryptionIV;
+            }
+
+            set {
+                if(value.Length != 16) {
+                    throw new InvalidOperationException("IV length must be 16 bytes");
+                }
+
+                _EncryptionIV = value;
             }
         }
 
@@ -34,9 +74,7 @@ namespace BunnySrv.Models {
                 if(IsEncrypted) {
                     byte[] cfgBytes = File.ReadAllBytes(ConfigPath);
                     try {
-                        using Aes aes = Aes.Create();
-                        aes.Key = Constants.FileKey;
-                        aes.IV = Constants.FileIV;
+                        using Aes aes = AesFactory.Create(EncryptionKey, EncryptionIV);
 
                         cfgBytes = aes.DecryptCbc(cfgBytes, aes.IV);
                         cfgJson = Encoding.UTF8.GetString(cfgBytes);
@@ -72,12 +110,10 @@ namespace BunnySrv.Models {
             string cfgJson = JsonSerializer.Serialize(_Instance);
 
             if(IsEncrypted) {
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.FileKey;
-                aes.IV = Constants.FileIV;
+                using Aes aes = AesFactory.Create(EncryptionKey, EncryptionIV);
 
                 byte[] cfgBytes = Encoding.UTF8.GetBytes(cfgJson);
-                cfgBytes = aes.EncryptCbc(cfgBytes, aes.IV);
+                cfgBytes = aes.EncryptCbc(cfgBytes);
 
                 File.WriteAllBytes(ConfigPath, cfgBytes);
             } else {

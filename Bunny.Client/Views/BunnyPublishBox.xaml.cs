@@ -111,7 +111,7 @@ namespace Bunny.Views
                 ServeMediaFileName = SelectedMedia.Media.ServeFileName;
 
                 AccessId = SelectedMedia.Media.PublicAccessId ?? "/";
-                Link = "https://cutebunny.io/file?id=" + AccessId;
+                Link = $"https://{Constants.BaseUrl}/file?id=" + AccessId;
                 Status = "Published";
             }
 

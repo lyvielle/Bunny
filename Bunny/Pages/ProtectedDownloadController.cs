@@ -1,8 +1,10 @@
 ﻿using Bunny.Shared.Extensions;
+using BunnySrv.Extensions;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Pages {
+namespace BunnySrv.Pages
+{
     [ApiController]
     [Route("file/protected/createsession")]
     public class ProtectedDownloadController(ILogger<ProtectedDownloadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -55,7 +57,7 @@ namespace BunnySrv.Pages {
                 };
 
                 SecureSession<ProtectedDownloadSessionContext> session = _SessionController.CreateSession(value: sessionContext, singleResolve: true);
-                Response.Cookies.Append(Constants.CookieSecureDownloadSessionId, session.SessionId);
+                Response.Cookies.Append(AppConfig.CookieSecureDownloadSessionId, session.SessionId);
 
                 Response.Redirect("file/protected/download?id=" + id);
 

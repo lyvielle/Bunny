@@ -14,9 +14,9 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Invalid username" });
                 }
 
-                MediaFileResolver.EnsurePathExists(Constants.AvatarBasePath);
+                MediaFileResolver.EnsurePathExists(AppConfig.AvatarBasePath);
 
-                string fullBasePath = Path.GetFullPath(Constants.AvatarBasePath);
+                string fullBasePath = Path.GetFullPath(AppConfig.AvatarBasePath);
                 string requestedPath = Path.Combine(fullBasePath, username);
                 string fullPath = Path.GetFullPath(requestedPath);
 

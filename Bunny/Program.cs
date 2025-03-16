@@ -1,6 +1,10 @@
 using Bunny.Shared.Extensions;
+using BunnySrv.Extensions;
+using BunnySrv.Factories;
 using BunnySrv.Models;
 using NReco.Logging.File;
+using System.Diagnostics;
+using System.Security.Cryptography;
 
 namespace BunnySrv {
     public class Program {
@@ -12,7 +16,10 @@ namespace BunnySrv {
             // Setup certificate for SSL
             if(!builder.Environment.IsDevelopment()) {
                 builder.WebHost.ConfigureKestrel(kestrelOptions => {
-                    kestrelOptions.ListenAnyIP(443, listenOptions => listenOptions.UseHttps("./cert.pfx", "bunbun"));
+                    string certPath = builder.Configuration.Get<string?>("Cert:Path") ?? throw new Exception("Missing cert path");
+                    string? certPassword = builder.Configuration.Get<string?>("Cert:Password");
+
+                    kestrelOptions.ListenAnyIP(443, listenOptions => listenOptions.UseHttps(certPath, certPassword));
                 });
             }
 
@@ -27,7 +34,7 @@ namespace BunnySrv {
                 });
             });
 
-            CreateAdminOnceFile();
+            InitializeApplication(builder);
 
             var app = builder.Build();
 
@@ -46,16 +53,34 @@ namespace BunnySrv {
             app.Run();
         }
 
+        private static void InitializeApplication(WebApplicationBuilder builder) {
+            AppConfig.CurrentDomain = builder.Configuration.Get<string?>("Domains:CurrentDomain") ?? throw new Exception("No current domain supplied in configuration file");
+            AppConfig.TrustedDomains = builder.Configuration.Get<string[]?>("Domains:TrustedDomains") ?? throw new Exception("No trusted domains supplied in configuration file");
+
+            CreateAdminOnceFile();
+            CreateKeyFile();
+        }
+
         private static void CreateAdminOnceFile() {
-            BunnyLicenseConfig licenseConfig = BunnyLicenseConfig.Load();
-            if(licenseConfig.Licenses.Count == 0) {
-                byte[] tokenBytes = new byte[32];
-                Random.Shared.NextBytes(tokenBytes);
+            if(BunnyLicenseConfig.Load().Licenses.Count == 0) {
+                OnceAdminAccountToken = Random.Shared.GetBytes(32).ByteArrayToString();
 
-                OnceAdminAccountToken = tokenBytes.ByteArrayToString();
+                string filePath = Path.Combine(AppConfig.AdminOnceBasePath, "admin-once.txt");
+                File.WriteAllText(filePath, $"https://{AppConfig.CurrentDomain}/admin/once/{OnceAdminAccountToken}");
+            }
+        }
 
-                string filePath = Path.Combine(Constants.AdminOnceBasePath, "admin-once.txt");
-                File.WriteAllText(filePath, $"https://{Constants.CurrentDomain}/admin/once/{OnceAdminAccountToken}");
+        private static void CreateKeyFile() {
+            BunnyKeyConfig keyConfig = BunnyKeyConfig.Load();
+            if(!keyConfig.IsValid) {
+                using Aes aes = AesFactory.Create(AppConfig.ConfigKey, AppConfig.ConfigIV);
+                
+                keyConfig.FileKey = Random.Shared.GetBytes(32);
+                keyConfig.FileIV = Random.Shared.GetBytes(16);
+                keyConfig.PublicPasswordKey = Random.Shared.GetBytes(32);
+                keyConfig.PublicPasswordOffset = Random.Shared.GetBytes(32);
+
+                keyConfig.Save();
             }
         }
     }

@@ -1,13 +1,15 @@
+using BunnySrv.Extensions;
 using BunnySrv.Models;
 using ByteSizeLib;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace BunnySrv.Pages.Admin {
+namespace BunnySrv.Pages.Admin
+{
     public class AdminLogsDetailsViewModel(SecureSessionController sessionController) : PageModel {
         private readonly SecureSessionController _SessionController = sessionController;
 
-        public string Domain { get; protected set; } = Constants.CurrentDomain;
+        public string Domain { get; protected set; } = AppConfig.CurrentDomain;
         public string Protocol { get; set; } = "https";
 
         public BunnyUser WebUser { get; set; } = null!;

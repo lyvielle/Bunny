@@ -1,10 +1,12 @@
 ﻿using Bunny.Shared;
 using Bunny.Shared.Requests;
+using BunnySrv.Extensions;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/license/[controller]")]
     public class LoginController(ILogger<LoginController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -63,7 +65,7 @@ namespace BunnySrv.Controllers {
                 DesktopUserSession userSession = new(license.Id, user.UserID, user.Hwid, sourceAddress);
                 session = _SessionController.CreateSession(value: userSession, singleResolve: false, sessionTime: TimeSpan.FromMinutes(60));
 
-                Response.Cookies.Append(Constants.CookieUserSessionId, session.SessionId);
+                Response.Cookies.Append(AppConfig.CookieUserSessionId, session.SessionId);
 
                 _Logger.LogInformation("User '{username}' logged in from '{ipAddress}'", user.Username, sourceAddress);
                 

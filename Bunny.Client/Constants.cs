@@ -1,4 +1,6 @@
-﻿namespace Bunny {
+﻿using Bunny.Models;
+
+namespace Bunny {
     public static class Constants {
         public const string NotificationAreaTop = "WindowArea";
 
@@ -9,7 +11,7 @@
             get {
                 return UseDebugUrl 
                     ? $"http://localhost:{DebugPort}/" 
-                    : "https://cutebunny.io/"; // CF Proxying
+                    : $"https://{BunnyConfig.Load().ServerAddress}/"; // CF Proxying
             }
         }
 
@@ -17,7 +19,7 @@
             get {
                 return UseDebugUrl 
                     ? $"http://localhost:{DebugPort}/" 
-                    : "https://upload.cutebunny.io/"; // CF DNS-Only
+                    : $"https://{BunnyConfig.Load().ServerUploadAddress}/"; // CF DNS-Only
             }
         }
     }

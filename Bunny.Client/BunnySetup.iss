@@ -1,5 +1,5 @@
 #define MyAppName "Bunny!"
-#define MyAppVersion "2025.1.0.9"
+#define MyAppVersion "2025.1.1.0"
 #define MyAppPublisher "Chloe"
 #define MyAppURL "https://cutebunny.io/"
 #define MyAppExeName "Bunny.exe"

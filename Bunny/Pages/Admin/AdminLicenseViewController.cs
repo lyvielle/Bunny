@@ -1,8 +1,10 @@
-﻿using BunnySrv.Factories;
+﻿using BunnySrv.Extensions;
+using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Pages.Admin {
+namespace BunnySrv.Pages.Admin
+{
     [ApiController]
     [Route("api/license")]
     public class AdminLicenseViewController(ILogger<AdminLicenseViewController> logger, SecureSessionController sessionController) : ControllerBase {

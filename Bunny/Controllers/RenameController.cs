@@ -1,5 +1,6 @@
 ﻿using Bunny.Shared;
 using Bunny.Shared.Requests;
+using BunnySrv.Extensions;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using BunnySrv.Utility;
@@ -31,8 +32,8 @@ namespace BunnySrv.Controllers
                     return BadRequest(new { Reason = "Invalid file name provided" });
                 }
 
-                string pathOld = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameOld));
-                string pathNew = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameNew));
+                string pathOld = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameOld));
+                string pathNew = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameNew));
 
                 _Logger.LogInformation("User '{username}' renames file '{fileNameOld}' to '{fileNameNew}'", authSession.User.Username, requestContent.FileNameOld, requestContent.FileNameNew);
 

@@ -1,10 +1,11 @@
-using BunnySrv.Models;
+using BunnySrv.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace BunnySrv.Pages.Admin {
+namespace BunnySrv.Pages.Admin
+{
     public class AdminInitialRegistrationModel : PageModel {
-        public string Domain { get; protected set; } = Constants.CurrentDomain;
+        public string Domain { get; protected set; } = AppConfig.CurrentDomain;
         public string Protocol { get; set; } = "https";
         public string Token { get; set; } = string.Empty;
 

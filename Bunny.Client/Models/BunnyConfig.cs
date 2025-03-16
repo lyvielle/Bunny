@@ -22,6 +22,11 @@ namespace Bunny.Models {
             }
         }
 
+        [JsonPropertyName("serverAddress")]
+        public string ServerAddress { get; set; } = "cutebunny.io";
+        [JsonPropertyName("serverUploadAddress")]
+        public string ServerUploadAddress { get; set; } = "upload.cutebunny.io";
+
         [JsonPropertyName("lastUploadPath"), JsonInclude]
         public string LastUploadPath { get; set; } = string.Empty;
 

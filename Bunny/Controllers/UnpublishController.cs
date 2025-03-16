@@ -1,9 +1,11 @@
 ﻿using Bunny.Shared;
+using BunnySrv.Extensions;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
     public class UnpublishController(ILogger<UnpublishController> logger, SecureSessionController sessionController) : ControllerBase {

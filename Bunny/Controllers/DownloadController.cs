@@ -1,10 +1,13 @@
 ﻿using Bunny.Shared;
+using BunnySrv.Extensions;
+using BunnySrv.Factories;
 using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/[controller]")]
     public class DownloadController(ILogger<DownloadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -19,7 +22,7 @@ namespace BunnySrv.Controllers {
                 }
 
                 using MediaFileResolver mediaResolver = new();
-                string filePath = Path.Combine(Constants.MediaBasePath, mediaResolver.GetEncryptedFileName(fileName));
+                string filePath = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(fileName));
 
                 if(!System.IO.File.Exists(filePath)) {
                     return BadRequest();
@@ -32,10 +35,7 @@ namespace BunnySrv.Controllers {
                 }
 
                 using FileStream baseReadStream = System.IO.File.OpenRead(filePath);
-
-                using Aes aes = Aes.Create();
-                aes.Key = Constants.FileKey;
-                aes.IV = Constants.FileIV;
+                using Aes aes = AesFactory.CreateFileAes();
 
                 using ICryptoTransform decryptor = aes.CreateDecryptor();
                 using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);

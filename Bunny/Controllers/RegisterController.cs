@@ -1,11 +1,13 @@
 ﻿using Bunny.Shared;
 using Bunny.Shared.Requests;
+using BunnySrv.Extensions;
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 
-namespace BunnySrv.Controllers {
+namespace BunnySrv.Controllers
+{
     [ApiController]
     [Route("api/license/[controller]")]
     public partial class RegisterController(ILogger<RegisterController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -76,7 +78,7 @@ namespace BunnySrv.Controllers {
                 DesktopUserSession userSession = new(license.Id, user.UserID, user.Hwid, sourceAddress);
                 SecureSession session = _SessionController.CreateSession(value: userSession, singleResolve: false, sessionTime: TimeSpan.FromMinutes(60));
 
-                Response.Cookies.Append(Constants.CookieUserSessionId, session.SessionId);
+                Response.Cookies.Append(AppConfig.CookieUserSessionId, session.SessionId);
 
                 return Ok(ResponseObjectFactory.CreateUIDLoginResponse(user.UserID, session.SessionId));
             } catch(Exception ex) {

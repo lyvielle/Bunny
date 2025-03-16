@@ -1,4 +1,6 @@
 ﻿using Bunny.Shared.Extensions;
+using BunnySrv.Extensions;
+using BunnySrv.Factories;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -6,12 +8,9 @@ namespace BunnySrv.Utility {
     public class MediaFileResolver : IDisposable {
         protected readonly Aes _Aes;
 
-        public MediaFileResolver() { 
-            _Aes = Aes.Create();
-            _Aes.Key = Constants.FileKey;
-            _Aes.IV = Constants.FileIV;
-
-            EnsurePathExists(Constants.MediaBasePath);
+        public MediaFileResolver() {
+            _Aes = AesFactory.CreateFileAes();
+            EnsurePathExists(AppConfig.MediaBasePath);
         }
 
         public string GetEncryptedFileName(string fileName) {
@@ -40,7 +39,7 @@ namespace BunnySrv.Utility {
 
         protected string EncryptFileName(string fileName) {
             byte[] fileNameBytes = Encoding.UTF8.GetBytes(fileName);
-            byte[] encryptedName = _Aes.EncryptCbc(fileNameBytes, _Aes.IV);
+            byte[] encryptedName = _Aes.EncryptCbc(fileNameBytes);
             return encryptedName.ByteArrayToString();
         }
 

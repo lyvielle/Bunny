@@ -73,8 +73,6 @@ namespace BunnySrv {
         private static void CreateKeyFile() {
             BunnyKeyConfig keyConfig = BunnyKeyConfig.Load();
             if(!keyConfig.IsValid) {
-                using Aes aes = AesFactory.Create(AppConfig.ConfigKey, AppConfig.ConfigIV);
-                
                 keyConfig.FileKey = Random.Shared.GetBytes(32);
                 keyConfig.FileIV = Random.Shared.GetBytes(16);
                 keyConfig.PublicPasswordKey = Random.Shared.GetBytes(32);

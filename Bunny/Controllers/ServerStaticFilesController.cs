@@ -3,27 +3,27 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BunnySrv.Controllers {
     [ApiController]
-    public class ServeAvatarController(ILogger<ServeAvatarController> logger) : ControllerBase {
-        protected readonly ILogger<ServeAvatarController> _Logger = logger;
+    public class ServerStaticFilesController(ILogger<ServerStaticFilesController> logger) : ControllerBase {
+        protected readonly ILogger<ServerStaticFilesController> _Logger = logger;
 
         [HttpGet]
-        [Route("/api/avatar/{username}")]
-        public IActionResult Get(string username) {
+        [Route("/static/{fileName}")]
+        public IActionResult Get(string fileName) {
             try {
-                if(string.IsNullOrWhiteSpace(username) || username.Contains("..") || username.Contains(Path.DirectorySeparatorChar)) {
-                    return BadRequest(new { Reason = "Invalid username" });
+                if(string.IsNullOrWhiteSpace(fileName) || fileName.Contains("..") || fileName.Contains(Path.DirectorySeparatorChar)) {
+                    return BadRequest(new { Reason = "Invalid filename" });
                 }
 
-                MediaFileResolver.EnsurePathExists(AppConfig.AvatarBasePath);
+                MediaFileResolver.EnsurePathExists(AppConfig.StaticFileBasePath);
 
-                string fullBasePath = Path.GetFullPath(AppConfig.AvatarBasePath);
-                string requestedPath = Path.Combine(fullBasePath, username);
+                string fullBasePath = Path.GetFullPath(AppConfig.StaticFileBasePath);
+                string requestedPath = Path.Combine(fullBasePath, fileName);
                 string fullPath = Path.GetFullPath(requestedPath);
 
                 FileInfo fInfo = new(fullPath);
                 if(!fInfo.Exists) {
                     string? filePath = Directory.GetFiles(fullBasePath)
-                        .FirstOrDefault(x => Path.GetFileNameWithoutExtension(x).Equals(username, StringComparison.InvariantCultureIgnoreCase));
+                        .FirstOrDefault(x => Path.GetFileNameWithoutExtension(x).Equals(fileName, StringComparison.InvariantCultureIgnoreCase));
 
                     if(string.IsNullOrWhiteSpace(filePath)) {
                         return NotFound();

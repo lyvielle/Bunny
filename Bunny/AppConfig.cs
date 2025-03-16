@@ -31,7 +31,7 @@ namespace BunnySrv {
         public const string MediaBasePath = "./content/media/";
         public const string ConfigBasePath = "./content/cfg/";
         public const string TmpBasePath = "./content/tmp/";
-        public const string AvatarBasePath = "./content/avatar/";
+        public const string StaticFileBasePath = "./content/static/";
 
         public const string AdminOnceBasePath = "./content/";
         public const string KeyFileBasePath = "./content/keys/";

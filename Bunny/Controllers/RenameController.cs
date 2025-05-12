@@ -7,8 +7,7 @@ using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
     public class RenameController(ILogger<RenameController> logger, SecureSessionController sessionController) : ControllerBase {

@@ -143,7 +143,7 @@ namespace Bunny.ViewModels {
             displayContents.Sort(BunnyDisplayContentComparer.Instance);
             displayContents.Reverse();
 
-            await _Dispatcher.InvokeAsync(() => Media = new(displayContents), DispatcherPriority.Send);
+            await _Dispatcher.InvokeAsync(() => Media = [.. displayContents], DispatcherPriority.Send);
 
             return true;
         }

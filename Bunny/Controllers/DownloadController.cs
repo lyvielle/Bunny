@@ -6,8 +6,7 @@ using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
     public class DownloadController(ILogger<DownloadController> logger, SecureSessionController sessionController) : ControllerBase {

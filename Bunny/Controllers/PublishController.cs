@@ -5,8 +5,7 @@ using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
     public class PublishController(ILogger<PublishController> logger, SecureSessionController sessionController) : ControllerBase {

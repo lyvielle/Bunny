@@ -4,8 +4,7 @@ using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
     public class DeleteController(ILogger<DeleteController> logger, SecureSessionController sessionController) : ControllerBase {

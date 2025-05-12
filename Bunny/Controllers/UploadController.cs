@@ -7,8 +7,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Net.Http.Headers;
 using System.Security.Cryptography;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
     public class UploadController(ILogger<UploadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -83,13 +82,13 @@ namespace BunnySrv.Controllers
                 while((bytesRead = await section.Body.ReadAsync(buffer)) > 0) {
                     await writeStream.WriteAsync(buffer.AsMemory(0, bytesRead));
                 }
-                
+
                 //await section.Body.CopyToAsync(writeStream);
                 await writeStream.FlushFinalBlockAsync();
                 writeStream.Clear();
 
                 System.IO.File.Move(tmpPath, mediaPath);
-                 
+
                 BunnyConfig config = BunnyConfig.Load();
                 config.DeleteFile(fileName); // Make sure file is not in config (legacy cfg data)
                 config.AddFile(new BunnyFile() {

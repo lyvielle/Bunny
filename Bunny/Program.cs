@@ -1,10 +1,7 @@
 using Bunny.Shared.Extensions;
 using BunnySrv.Extensions;
-using BunnySrv.Factories;
 using BunnySrv.Models;
 using NReco.Logging.File;
-using System.Diagnostics;
-using System.Security.Cryptography;
 
 namespace BunnySrv {
     public class Program {
@@ -44,7 +41,7 @@ namespace BunnySrv {
             }
 
             app.UseAuthorization();
-            app.UseStaticFiles();
+            app.UseWhen(context => !context.Request.Path.StartsWithSegments("/.well-known"), appBuilder => appBuilder.UseStaticFiles());
             app.UseAntiforgery();
 
             app.UseRouting();

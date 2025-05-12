@@ -4,8 +4,7 @@ using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
     public class UnpublishController(ILogger<UnpublishController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -17,7 +16,7 @@ namespace BunnySrv.Controllers
             try {
                 if(!Request.ValidateDesktopAuthorizationToken(_SessionController, out DesktopUserSession authSession)) {
                     return StatusCode(StatusCodes.Status403Forbidden);
-                } 
+                }
 
                 BunnyConfig config = BunnyConfig.Load();
                 BunnyFile? file = config.GetFile(fileName);

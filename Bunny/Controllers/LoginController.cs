@@ -5,8 +5,7 @@ using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/license/[controller]")]
     public class LoginController(ILogger<LoginController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -68,7 +67,7 @@ namespace BunnySrv.Controllers
                 Response.Cookies.Append(AppConfig.CookieUserSessionId, session.SessionId);
 
                 _Logger.LogInformation("User '{username}' logged in from '{ipAddress}'", user.Username, sourceAddress);
-                
+
                 return Ok(ResponseObjectFactory.CreateUIDLoginResponse(user.UserID, session.SessionId));
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to login user, requesting from '{ipAddress}'", sourceAddress);

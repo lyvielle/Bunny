@@ -5,8 +5,7 @@ using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("file")]
     public class PublicDownloadController(ILogger<PublicDownloadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -71,7 +70,7 @@ namespace BunnySrv.Controllers
                     int contentLength = end - start + 1;
 
                     baseReadStream.Seek(alignedStart, SeekOrigin.Begin);
- 
+
                     int skipBytes = start - alignedStart;
                     if(skipBytes > 0) {
                         int iterations = (int)Math.Ceiling((double)skipBytes / SkipBufferSize);
@@ -110,7 +109,7 @@ namespace BunnySrv.Controllers
         [HttpGet("download")]
         public async Task<ActionResult> GetDownload([FromQuery(Name = "id")] string accessId) {
             try {
-                if(!TryGetAccessDescriptor(accessId, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult) 
+                if(!TryGetAccessDescriptor(accessId, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
                     || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
                     return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
                 }

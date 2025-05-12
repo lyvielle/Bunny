@@ -4,160 +4,462 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BunnySRV API Server</title>
-    
-    <meta name="title" content="@Model.Domain - BunnySRV API Server" />
-    <meta name="description" content="An exlusive bunny-themed file-sharing service." />
-    <meta name="theme-color" content="#f2dafa">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Cutebunny.io</title>
 
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
+	<meta name="title" content="@Model.Domain - API Server" />
+	<meta name="description" content="A private cloud storage & file-sharing service." />
+	<meta name="theme-color" content="#f2dafa">
 
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://@Model.Domain/" />
-    <meta property="og:title" content="@Model.Domain - BunnySRV API Server" />
-    <meta property="og:description" content="An exlusive bunny-themed file-sharing service." />
-    <meta property="og:image" content="/images/bunny-banner-slim.jpg" />
+	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+	<link rel="manifest" href="/site.webmanifest">
 
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://@Model.Domain/" />
-    <meta property="twitter:title" content="@Model.Domain - BunnySRV API Server" />
-    <meta property="twitter:description" content="An exlusive bunny-themed file-sharing service." />
-    <meta property="twitter:image" content="/images/bunny-banner-slim.jpg" />
-    <meta property="og:url" content="https://@Model.Domain/">
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://@Model.Domain/" />
+	<meta property="og:title" content="@Model.Domain - API Server" />
+	<meta property="og:description" content="A private cloud storage & file-sharing service." />
+	<meta property="og:image" content="/images/bunny-banner-slim.jpg" />
 
-    <style>
-        :root {
-            --primary: #2a2a2a;
-            --secondary: #3d3d3d;
-            --accent: #7b5eeb;
-            --text: #f0f0f0;
-        }
+	<meta property="twitter:card" content="summary_large_image" />
+	<meta property="twitter:url" content="https://@Model.Domain/" />
+	<meta property="twitter:title" content="@Model.Domain - API Server" />
+	<meta property="twitter:description" content="A private cloud storage & file-sharing service." />
+	<meta property="twitter:image" content="/images/bunny-banner-slim.jpg" />
+	<meta property="og:url" content="https://@Model.Domain/">
+	<style>
+		:root {
+			--primary: #1a1a1a;
+			--secondary: #2d2d2d;
+			--accent: #7b5eeb;
+			--pink: #ff79c6;
+			--text: #f0f0f0;
+			--text-muted: rgba(240, 240, 240, 0.7);
+		}
 
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--primary);
-            color: var(--text);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background-image: radial-gradient(var(--secondary) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
+		body {
+			margin: 0;
+			padding: 0;
+			background-color: var(--primary);
+			color: var(--text);
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			background-image: radial-gradient(circle at 30% 20%, rgba(123, 94, 235, 0.15) 0%, transparent 60%), radial-gradient(circle at 70% 80%, rgba(255, 121, 198, 0.12) 0%, transparent 60%), radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.02) 0%, transparent 90%);
+			background-blend-mode: screen;
+			background-attachment: fixed;
+			background-size: cover;
+		}
 
-        .container {
-            text-align: center;
-            padding: 2rem;
-            margin: auto;
-        }
 
-        .logo {
-            font-size: 4rem;
-            margin: 0;
-            background: linear-gradient(45deg, var(--accent), #9d8af3);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-weight: bold;
-            letter-spacing: -2px;
-            line-height: 1;
-        }
+		.container {
+			max-width: 1200px;
+			padding: 2rem;
+			margin: 0 auto;
+			text-align: center;
+			backdrop-filter: blur(10px);
+		}
 
-        .version {
-            color: var(--accent);
-            font-size: 1.2rem;
-            margin-top: 0.8rem;
-            /* Increased from -0.5rem */
-            opacity: 0.8;
-        }
+		.bunny-header {
+			margin: 3rem 0;
+			position: relative;
+		}
 
-        .bunny-container {
-            margin: 3rem auto;
-            width: 250px;
-            height: 250px;
-            border-radius: 50%;
-            background: var(--secondary);
-            padding: 20px;
-            box-shadow: 0 0 30px rgba(123, 94, 235, 0.2);
-            transition: transform 0.3s ease;
-        }
+		.bunny-icon {
+			width: 120px;
+			height: 120px;
+			background: var(--secondary);
+			border-radius: 50%;
+			margin: 0 auto;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 3rem;
+			box-shadow: 0 0 30px rgba(123, 94, 235, 0.3);
+			animation: float 3s ease-in-out infinite;
+		}
 
-        .bunny-image {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-        }
+			.bunny-icon img {
+				width: 80px;
+				height: 80px;
+			}
 
-        .status {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1rem 2rem;
-            border-radius: 50px;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.8rem;
-        }
+		h1 {
+			font-size: 3.5rem;
+			margin: 1rem 0;
+			background: linear-gradient(45deg, var(--accent), var(--pink));
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			letter-spacing: -2px;
+		}
 
-        .status-dot {
-            width: 12px;
-            height: 12px;
-            background: #00ff88;
-            border-radius: 50%;
-            animation: pulse 1.5s infinite;
-        }
+		.status {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.8rem;
+			padding: 0.8rem 1.5rem;
+			background: rgba(255, 255, 255, 0.1);
+			border-radius: 50px;
+			margin: 1rem 0;
+		}
 
-        @@keyframes pulse {
-            0% {
-                opacity: 1;
-            }
+		.status-dot {
+			width: 12px;
+			height: 12px;
+			background: #00ff88;
+			border-radius: 50%;
+			animation: pulse 1.5s infinite;
+		}
 
-            50% {
-                opacity: 0.5;
-            }
+		.description {
+			max-width: 600px;
+			margin: 2rem auto;
+			font-size: 1.1rem;
+			line-height: 1.6;
+			color: var(--text-muted);
+		}
 
-            100% {
-                opacity: 1;
-            }
-        }
+		.features {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 2rem;
+			margin: 3rem 0;
+			padding: 2rem;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 20px;
+		}
 
-        @@media (max-width: 768px) {
-            .logo {
-                font-size: 3rem;
-            }
+		.feature-card {
+			padding: 1.5rem;
+			border-left: 3px solid var(--accent);
+		}
 
-            .bunny-container {
-                width: 200px;
-                height: 200px;
-            }
+		.contact {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 2rem;
+			margin: 3rem 0;
+			padding: 2rem;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 20px;
+		}
 
-            .version {
-                margin-top: 0.5rem;
-            }
-        }
-    </style>
+		.contact-card {
+			padding: 1.5rem;
+			border-left: 3px solid var(--accent);
+			background: var(--secondary);
+			border-radius: 12px;
+			transition: transform 0.3s ease;
+		}
+
+			.contact-card:hover {
+				transform: translateY(-5px);
+			}
+
+			.contact-card a {
+				color: var(--soft-blue);
+				/* Changed from pink to soft blue */
+				text-decoration: none;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				transition: opacity 0.3s ease;
+			}
+
+				.contact-card a:hover {
+					opacity: 0.8;
+					color: var(--mint);
+					/* Mint color on hover */
+				}
+
+		@@media (max-width: 768px) {
+			.roadmap-track {
+				padding-left: 20px;
+				margin-left: 10px;
+			}
+
+			.roadmap-item::before {
+				left: -30px;
+			}
+		}
+
+		roadmap {
+			margin: 3rem 0;
+			padding: 2rem;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 20px;
+			position: relative;
+		}
+
+		.roadmap h2 {
+			font-size: 1.8rem;
+			margin-bottom: 2rem;
+			color: var(--pink);
+			display: flex;
+			align-items: center;
+			gap: 0.8rem;
+		}
+
+		.roadmap-track {
+			position: relative;
+			padding-left: 30px;
+			margin-left: 15px;
+		}
+
+			.roadmap-track::before {
+				content: "";
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 2px;
+				height: 100%;
+				background: linear-gradient(to bottom, var(--accent) 0%, var(--pink) 100%);
+			}
+
+		.roadmap-item {
+			position: relative;
+			padding: 1.5rem;
+			margin-bottom: 2rem;
+			background: var(--secondary);
+			border-radius: 12px;
+			border-left: 3px solid var(--accent);
+		}
+
+			.roadmap-item::before {
+				content: "🕒";
+				position: absolute;
+				left: -40px;
+				top: 50%;
+				transform: translateY(-50%);
+				background: var(--primary);
+				padding: 5px;
+				border-radius: 50%;
+			}
+
+			.roadmap-item.completed::before {
+				content: "✅";
+			}
+
+			.roadmap-item.current::before {
+				content: "🚀";
+			}
+
+		.roadmap h2 {
+			color: var(--mint);
+			/* Changed from pink to mint */
+		}
+
+		.roadmap-item h3 {
+			color: var(--soft-blue);
+			/* Changed from pink to soft blue */
+		}
+
+
+		.roadmap-item p {
+			margin: 0;
+			color: var(--text-muted);
+		}
+
+		@@keyframes float {
+			0%, 100% {
+				transform: translateY(0);
+			}
+
+			50% {
+				transform: translateY(-10px);
+			}
+		}
+
+		@@keyframes pulse {
+			0% {
+				opacity: 1;
+			}
+
+			50% {
+				opacity: 0.5;
+			}
+
+			100% {
+				opacity: 1;
+			}
+		}
+
+		@@media (max-width: 768px) {
+			h1 {
+				font-size: 2.5rem;
+			}
+
+			.bunny-icon {
+				width: 80px;
+				height: 80px;
+				font-size: 2rem;
+			}
+
+			.features {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.petals-container {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+			z-index: -1;
+		}
+
+		.petal {
+			position: absolute;
+			width: 15px;
+			height: 15px;
+			background: linear-gradient(45deg, var(--pink), var(--accent));
+			opacity: 0.3;
+			border-radius: 50% 50% 0 50%;
+			transform: rotate(45deg);
+			animation: floatPetals 12s linear infinite;
+			filter: blur(2px);
+		}
+
+		@@keyframes floatPetals {
+			0% {
+				opacity: 0;
+				transform: translateY(-100vh) translateX(-50px) rotate(45deg);
+			}
+
+			10% {
+				opacity: 0.7;
+			}
+
+			100% {
+				opacity: 0;
+				transform: translateY(100vh) translateX(50px) rotate(405deg);
+			}
+		}
+	</style>
 </head>
 
 <body>
-    <div class="container">
-        <h1 class="logo">BunnySRV</h1>
-        <p class="version">Version @Model.Version</p>
+	<div class="petals-container" id="petalsContainer"></div>
+	<div class="container">
+		<div class="bunny-header">
+			<div class="bunny-icon"><img src="images/purple_heart_bunny_255x255.png"></div>
+			<h1>@Model.Domain</h1>
+			<div class="status">
+				<div class="status-dot"></div>
+				<span>API Operational - v@(Model.Version)</span>
+			</div>
+		</div>
 
-        <div class="bunny-container">
-            <img src="@Model.Protocol://@Model.Domain/images/bunny-banner.jpg" alt="Cute Bunny" class="bunny-image">
-        </div>
+		<div class="description">
+			A private encrypted cloud storage & file-sharing service<br>
+			Built with ASP.NET Core • Coming soon to GitHub
+		</div>
 
-        <div class="status">
-            <div class="status-dot"></div>
-            <span>API Server Operational</span>
-        </div>
-    </div>
+		<div class="features">
+			<div class="feature-card">
+				<h3>🔒 File Encryption</h3>
+				<p>Files encrypted at rest and in transit</p>
+			</div>
+			<div class="feature-card">
+				<h3>🚀 Okayish Fast API</h3>
+				<p>It's honestly nothing special</p>
+			</div>
+			<div class="feature-card">
+				<h3>🧩 Open Source Soon</h3>
+				<p>v2.0 rewrite in progress</p>
+			</div>
+		</div>
+
+		<section class="roadmap">
+			<h2>🌱 Development Roadmap</h2>
+			<div class="roadmap-track">
+				<div class="roadmap-item current">
+					<h3>v2.0 Rewrite</h3>
+					<p>Complete architecture overhaul with directory support</p>
+				</div>
+
+				<div class="roadmap-item">
+					<h3>File Previews</h3>
+					<p>Built-in viewer for images, videos, and documents</p>
+				</div>
+
+				<div class="roadmap-item">
+					<h3>Open Source Release</h3>
+					<p>Public GitHub repository with documentation</p>
+				</div>
+			</div>
+		</section>
+
+		<div class="contact">
+			<div class="contact-card">
+				<h3>GitHub</h3>
+				<a href="https://github.com/lyvielle" target="_blank">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+						<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.11.795-.255.795-.57 0-.285-.01-1.23-.015-2.235-3.335.72-4.04-1.41-4.04-1.41-.546-1.385-1.335-1.755-1.335-1.755-1.095-.735.08-.72.08-.72 1.2.085 1.83 1.235 1.83 1.235 1.07 1.83 2.81 1.305 3.495.995.108-.775.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.94 0-1.315.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.62-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.195.69.8.57C20.565 21.795 24 17.31 24 12c0-6.63-5.37-12-12-12z" />
+					</svg>
+					lyvielle
+				</a>
+			</div>
+
+			<div class="contact-card">
+				<h3>Discord</h3>
+				<a href="javascript:void(0)" onclick="navigator.clipboard.writeText('lyvielle.')">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+						<path d="M19 2H5a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3zm-3 12H8a1 1 0 0 1 0-2h8a1 1 0 0 1 0 2zm0-4H8a1 1 0 0 1 0-2h8a1 1 0 0 1 0 2z" />
+					</svg>
+					lyvielle.
+				</a>
+			</div>
+
+			<div class="contact-card">
+				<h3>Email</h3>
+				<a href="mailto:lyvielle@cutebunny.de">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+						<path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+					</svg>
+					lyvielle@cutebunny.de
+				</a>
+			</div>
+		</div>
+	</div>
+	<script>
+			function createPetals() {
+			const container = document.getElementById('petalsContainer');
+			const colors = ['var(--pink)', 'var(--accent)'];
+
+			// Increased number of petals from 15 to 30
+			for (let i = 0; i < 30; i++) {
+				const petal = document.createElement('div');
+				petal.className = 'petal';
+
+				// Adjusted random properties for faster appearance
+				const left = Math.random() * 100;
+				const delay = Math.random() * 5; // Reduced max delay from 15s to 5s
+				const duration = 8 + Math.random() * 7; // Reduced minimum duration
+				const color = colors[Math.floor(Math.random() * colors.length)];
+				const size = 8 + Math.random() * 8;
+
+				petal.style.cssText = `
+					left: ${left}%;
+					animation-delay: ${delay}s;
+					animation-duration: ${duration}s;
+					background: linear-gradient(45deg, ${color}, transparent);
+					width: ${size}px;
+					height: ${size}px;
+				`;
+
+				container.appendChild(petal);
+			}
+		}
+
+			createPetals();
+	</script>
 </body>
 
 </html>

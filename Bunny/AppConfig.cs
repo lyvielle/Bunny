@@ -32,6 +32,7 @@ namespace BunnySrv {
         public const string ConfigBasePath = "./content/cfg/";
         public const string TmpBasePath = "./content/tmp/";
         public const string StaticFileBasePath = "./content/static/";
+        public const string WellKnownBasePath = "./wwwroot/.well-known/";
 
         public const string AdminOnceBasePath = "./content/";
         public const string KeyFileBasePath = "./content/keys/";

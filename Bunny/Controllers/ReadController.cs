@@ -5,8 +5,7 @@ using BunnySrv.Models;
 using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/[controller]")]
     public class ReadController(ILogger<ReadController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -28,7 +27,7 @@ namespace BunnySrv.Controllers
                 foreach(string filePath in Directory.GetFiles(AppConfig.MediaBasePath)) {
                     try {
                         string fileName = mediaResolver.ResolveEncryptedFileName(filePath);
-                        
+
                         BunnyConfig config = BunnyConfig.Load();
                         BunnyFile? file = config.GetFile(fileName);
                         if(file == null) {

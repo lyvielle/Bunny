@@ -6,8 +6,7 @@ using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 
-namespace BunnySrv.Controllers
-{
+namespace BunnySrv.Controllers {
     [ApiController]
     [Route("api/license/[controller]")]
     public partial class RegisterController(ILogger<RegisterController> logger, SecureSessionController sessionController) : ControllerBase {
@@ -64,7 +63,7 @@ namespace BunnySrv.Controllers
                 if(!BunnyUserFactory.TryCreateUser(requestContent.Username, requestContent.Email, requestContent.Password, requestContent.Hwid, PrivilegeLevel.User, out user)) {
                     return BadRequest(new { Reason = "Unable to create user" });
                 }
-                
+
                 userConfig.AddUser(user);
                 userConfig.Save();
 

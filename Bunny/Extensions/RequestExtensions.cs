@@ -5,6 +5,8 @@ using System.Text.Json;
 namespace BunnySrv.Extensions {
     public static class RequestExtensions {
         public static string GetDomain(this HttpRequest request) {
+
+
             if(!request.Host.HasValue) {
                 return AppConfig.CurrentDomain;
             } else {
@@ -13,11 +15,22 @@ namespace BunnySrv.Extensions {
                     return request.Host.Value;
                 }
 #endif
-
                 return AppConfig.TrustedDomains.Contains(request.Host.Value, StringComparer.InvariantCultureIgnoreCase)
                     ? request.Host.Value
                     : AppConfig.CurrentDomain;
             }
+        }
+
+        public static string GetProtocol(this HttpRequest request) {
+            if(request.Headers.TryGetValue("X-Forwarded-Proto", out var forwardedProto)) {
+                return forwardedProto.ToString();
+            }
+
+            if(!string.IsNullOrEmpty(request.Scheme)) {
+                return request.Scheme;
+            }
+
+            return "http";
         }
 
         public static string? GetIpAddress(this HttpRequest request) {

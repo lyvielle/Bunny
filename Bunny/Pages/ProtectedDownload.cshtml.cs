@@ -14,7 +14,7 @@ namespace BunnySrv.Pages
         public string FileName { get; set; } = string.Empty;
         public string FileSize { get; set; } = string.Empty;
 
-        public string Protocol { get; set; } = "https";
+        public string Protocol { get; set; } = string.Empty;
 
         [BindProperty]
         public string Password { get; set; } = string.Empty;
@@ -25,6 +25,7 @@ namespace BunnySrv.Pages
 
         public IActionResult OnGet(string id, bool? downloadStarted) {
             Domain = Request.GetDomain();
+            Protocol = Request.GetProtocol();
             Id = id;
 
 #if DEBUG

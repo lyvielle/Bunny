@@ -9,17 +9,13 @@ namespace BunnySrv.Pages.Admin
         private readonly SecureSessionController _SessionController = sessionController;
 
         public string Domain { get; protected set; } = AppConfig.CurrentDomain;
-        public string Protocol { get; set; } = "https";
+        public string Protocol { get; set; } = string.Empty;
 
         public BunnyUser WebUser { get; set; } = null!;
 
         public IActionResult OnGet() {
             Domain = Request.GetDomain();
-#if DEBUG
-            if(Domain.StartsWith("localhost")) {
-                Protocol = "http";
-            }
-#endif
+            Protocol = Request.GetProtocol();
 
             if(!Request.ValidateWebAuthorizationToken(_SessionController, out WebUserSession webUserSession)) {
                 return Redirect("/admin/login");

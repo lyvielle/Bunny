@@ -10,16 +10,6 @@ namespace BunnySrv {
         public static void Main(string[] args) {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Setup certificate for SSL
-            if(!builder.Environment.IsDevelopment()) {
-                builder.WebHost.ConfigureKestrel(kestrelOptions => {
-                    string certPath = builder.Configuration.Get<string?>("Cert:Path") ?? throw new Exception("Missing cert path");
-                    string? certPassword = builder.Configuration.Get<string?>("Cert:Password");
-
-                    kestrelOptions.ListenAnyIP(443, listenOptions => listenOptions.UseHttps(certPath, certPassword));
-                });
-            }
-
             builder.Services.AddControllers();
             builder.Services.AddRazorPages();
             builder.Services.AddSingleton(_ => new SecureSessionController());
@@ -33,10 +23,19 @@ namespace BunnySrv {
 
             InitializeApplication(builder);
 
+            if(!builder.Environment.IsDevelopment() && AppConfig.UseCert) {
+                builder.WebHost.ConfigureKestrel(kestrelOptions => {
+                    string certPath = builder.Configuration.Get<string?>("Cert:Path") ?? throw new Exception("Missing cert path");
+                    string? certPassword = builder.Configuration.Get<string?>("Cert:Password");
+
+                    kestrelOptions.ListenAnyIP(443, listenOptions => listenOptions.UseHttps(certPath, certPassword));
+                });
+            }
+
             var app = builder.Build();
 
             // Enable HTTPS redirection for SSL
-            if(!app.Environment.IsDevelopment()) {
+            if(!app.Environment.IsDevelopment() && AppConfig.UseHttps) {
                 app.UseHttpsRedirection();
             }
 
@@ -53,6 +52,8 @@ namespace BunnySrv {
         private static void InitializeApplication(WebApplicationBuilder builder) {
             AppConfig.CurrentDomain = builder.Configuration.Get<string?>("Domains:CurrentDomain") ?? throw new Exception("No current domain supplied in configuration file");
             AppConfig.TrustedDomains = builder.Configuration.Get<string[]?>("Domains:TrustedDomains") ?? throw new Exception("No trusted domains supplied in configuration file");
+            AppConfig.UseHttps = builder.Configuration.Get<bool?>("UseHttps") ?? throw new Exception("Missing UseHttps specification");
+            AppConfig.UseCert = builder.Configuration.Get<bool?>("UseCert") ?? throw new Exception("Missing UseCert specification");
 
             CreateAdminOnceFile();
             CreateKeyFile();
@@ -63,7 +64,7 @@ namespace BunnySrv {
                 OnceAdminAccountToken = Random.Shared.GetBytes(32).ByteArrayToString();
 
                 string filePath = Path.Combine(AppConfig.AdminOnceBasePath, "admin-once.txt");
-                File.WriteAllText(filePath, $"https://{AppConfig.CurrentDomain}/admin/once/{OnceAdminAccountToken}");
+                File.WriteAllText(filePath, $"{(AppConfig.UseHttps ? "https" : "http")}://{AppConfig.CurrentDomain}/admin/once/{OnceAdminAccountToken}");
             }
         }
 

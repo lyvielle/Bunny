@@ -14,7 +14,7 @@ namespace BunnySrv.Pages
         public string FileName { get; set; } = string.Empty;
         public string FileSize { get; set; } = string.Empty;
 
-        public string Protocol { get; set; } = "https";
+        public string Protocol { get; set; } = string.Empty;
 
         public bool ServeMediaMimeType { get; set; } = false;
         public bool ServeMediaAsVideo {
@@ -35,6 +35,7 @@ namespace BunnySrv.Pages
 
         public void OnGet(string id) {
             Domain = Request.GetDomain();
+            Protocol = Request.GetProtocol();
             Id = id;
 
 #if DEBUG

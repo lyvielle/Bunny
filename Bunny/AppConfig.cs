@@ -83,6 +83,9 @@ namespace BunnySrv {
             }
         }
 
+        public static bool UseHttps { get; set; } = true;
+        public static bool UseCert { get; set;} = true;
+
         public const string CookieSecureDownloadSessionId = "secure-dl-session-id";
         public const string CookieUserSessionId = "user-session-id";
         public const string CookieWebUserSessionId = "web-user-session-id";

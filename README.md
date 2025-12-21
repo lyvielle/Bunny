@@ -13,7 +13,7 @@ Bunny is a self-hosted encrypted cloud storage solution built with ASP.NET Core,
 - **Encrypted Filenames** - Even file names are encrypted on the server
 - **Unique Keys** - Encryption keys generated at first launch, unique per server instance
 - **Memory-Only Decryption** - Files decrypted via streaming, never stored decrypted on server
-- **CryptoStream Technology** - Large files (e.g., 5GB) stream-decrypted without consuming equivalent memory
+- **Memory efficiency** - Large files (e.g., 5GB) stream-decrypted without consuming equivalent memory
 
 ### Desktop Client (WPF)
 - Clean, cute-themed interface with detailed information display

@@ -51,6 +51,7 @@ Admin (Razor Pages under `Pages/Admin`, their API controllers live next to them)
 - nginx (`/etc/nginx/conf.d/services/bunny-service.conf`) proxies cutebunny.io/.net/.de and upload.cutebunny.io, always sets `X-Real-IP $remote_addr`. Server TZ is UTC.
 - Third-party consumers on the same host: bunny-interactive, bunny-tale (docker, dokploy).
 - Data (2026-12-05): 299 GB, 763 media files, 172 GB free. Two media files are truncated uploads (on-disk 1507344 and 966672 bytes); they show as "Incomplete" in /admin/files and must be re-uploaded.
+- S1 deployed 2026-12-05 (image `bunnysrv:s1`). Rollback material kept until the owner OKs removal: stopped container `bunnysrv-old` (restart=no), `/home/bunny/images/bunnysrv-pre-s1.tar`, `/home/bunny/bunnysrv/backup-2026-12-05/` (cfg, keys). Old logs copied to `/home/bunny/bunnysrv/logs/`.
 - Deploy: build `docker build -f Bunny/Dockerfile -t bunnysrv:<tag> .`, `docker save`, scp, `docker load`, recreate with both mounts. Always back up `cfg/` and `keys/` first. Rollback caveat: the old server cannot read key-version-1 files or PBKDF2 passwords.
 
 ## Open points / residual risks

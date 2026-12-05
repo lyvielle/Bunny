@@ -30,23 +30,23 @@
     @if(Model.ServeMediaMimeType && (Model.ServeMediaAsVideo || Model.ServeMediaAsImage)) {
         @if(Model.ServeMediaAsVideo) {
             @if(Model.ServeFileName) {
-                <meta property="og:video" content="/file/preview/@Model.FileName" />
+                <meta property="og:video" content="/file/preview/id/@Model.Id" />
             } else {
-                <meta property="og:video" content="/file/preview/id/@Model.FileName" />
+                <meta property="og:video" content="/file/preview/id/@Model.Id" />
             }
             <meta property="og:type" content="video.episode">
         } else {
             @if(Model.ServeFileName) {
-                <meta property="og:image" content="/file/preview/@Model.FileName" />
+                <meta property="og:image" content="/file/preview/id/@Model.Id" />
             } else {
-                <meta property="og:image" content="/file/preview/id/@Model.FileName" />
+                <meta property="og:image" content="/file/preview/id/@Model.Id" />
             }
         }
 
         @if(Model.ServeFileName) {
-            <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName">
+            <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id">
         } else {
-            <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName">
+            <meta property="og:url" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id">
         }
     } else {
         <meta property="og:image" content="/images/bunny-banner-slim.jpg" />
@@ -63,16 +63,16 @@
         @if(Model.ServeMediaAsVideo) {
             <meta name="twitter:card" content="player" />
             @if(Model.ServeFileName) {
-                <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+                <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id" />
             } else {
-                <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName" />
+                <meta name="twitter:player" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id" />
             }
         } else {
             <meta property="twitter:card" content="summary_large_image" />
             @if(Model.ServeFileName) {
-                <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+                <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id" />
             } else {
-                <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName" />
+                <meta property="twitter:image" content="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id" />
             }
         }
     } else {
@@ -257,14 +257,14 @@
             @if(Model.ServeMediaMimeType) {
                 @if(Model.ServeMediaAsVideo) {
                     <div class="media-container">
-                        <video class="media-content" width="540" height="310" controls><source src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" type="@Model.MimeType" /></video>
+                        <video class="media-content" width="540" height="310" controls><source src="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id" type="@Model.MimeType" /></video>
                     </div>
                 } else {
                     <div class="media-container">
                         @if(Model.ServeFileName) {
-                            <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/@Model.FileName" />
+                            <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id" />
                         } else {
-                            <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/id/@Model.FileName" />
+                            <img class="media-content" src="@Model.Protocol://@Model.Domain/file/preview/id/@Model.Id" />
                         }
                     </div>
                 }

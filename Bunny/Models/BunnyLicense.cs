@@ -23,7 +23,7 @@ namespace BunnySrv.Models {
                     return Timeout.InfiniteTimeSpan;
                 }
 
-                return DateTime.Now - ExpireTime.Value;
+                return ExpireTime.Value - DateTime.Now;
             }
         }
 
@@ -46,7 +46,7 @@ namespace BunnySrv.Models {
         [JsonIgnore]
         public bool IsExpired {
             get {
-                return !AssignTime.HasValue || (ExpireTime.HasValue && ExpireTime.Value > DateTime.Now);
+                return ExpireTime.HasValue && ExpireTime.Value <= DateTime.Now;
             }
         }
 

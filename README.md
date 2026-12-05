@@ -11,7 +11,7 @@ Bunny is a self-hosted encrypted cloud storage solution built with ASP.NET Core,
 ### Complete Encryption
 - **AES Encryption** - All files, configurations, and metadata fully encrypted
 - **Encrypted Filenames** - Even file names are encrypted on the server
-- **Unique Keys** - Encryption keys generated at first launch, unique per server instance
+- **Unique Keys** - Encryption keys generated at first launch, unique per server instance. Media uploaded since late 2026 use a per-server media key with a random IV per file; older media keep the original key and stay readable
 - **Memory-Only Decryption** - Files decrypted via streaming, never stored decrypted on server
 - **Memory efficiency** - Large files (e.g., 5GB) stream-decrypted without consuming equivalent memory
 
@@ -39,6 +39,9 @@ User capabilities (account required):
 - Delete files
 - Publish files with optional password protection
 
+- Resumable downloads and video seeking through HTTP Range requests
+- File names of any language (including emoji), up to 255 characters
+
 ### Public File Sharing
 - Generate public download links for individual files
 - Optional password protection for published files
@@ -61,6 +64,8 @@ User capabilities (account required):
 - View detailed user action logs (file operations, uploads, downloads)
 - Create, revoke, and manage user licenses
 - Set license expiration dates
+- Block, unblock and delete accounts (deleting frees the email and licenses)
+- Check stored files for interrupted uploads, unpublish and delete files
 
 **License System:**
 - Licenses tied to specific user accounts
@@ -91,6 +96,7 @@ User capabilities (account required):
 - **Platform:** Windows Desktop
 
 ### Data Storage
+- Server data lives in `/app/content` (mount it), logs in `/app/log` (mount it to keep them)
 - Encrypted JSON configurations
 - Encrypted file storage
 - Streaming decryption (no decrypted files on disk)

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace BunnySrv.Models {
     public partial class LogParser {
-        [GeneratedRegex(@"^(?<Timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{7}\+\d{2}:\d{2})\t(?<Level>\w+)\t\[(?<ClassName>[^\]]+)\]\t\[(?<ThreadId>\d+)\]\t(?<Message>.+)$", RegexOptions.Compiled)]
+        [GeneratedRegex(@"^(?<Timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{7}\+\d{2}:\d{2})\t(?<Level>\w+)\t\[(?<ClassName>[^\]]+)\]\t\[(?<ThreadId>[^\]]+)\]\t(?<Message>.+)$", RegexOptions.Compiled)]
         private static partial Regex LogRegex();
 
         public static IReadOnlyList<SimplifiedLogEntry> ParseLogs(string[] logs) {
@@ -21,7 +21,7 @@ namespace BunnySrv.Models {
                         var className = match.Groups["ClassName"].Value.Split('.').Last(); // Extract class name without namespace
                         var message = match.Groups["Message"].Value;
 
-                        simplifiedLogs.Add(SimplifiedLogEntry.CreateParsed(timestamp, className, message, unparsedLog: log));
+                        simplifiedLogs.Add(SimplifiedLogEntry.CreateParsed(timestamp, className, message, unparsedLog: log, level: match.Groups["Level"].Value));
 
                         continue;
                     }

@@ -19,11 +19,14 @@ namespace BunnySrv.Models {
         [JsonInclude]
         public byte[] PublicPasswordOffset { get; set; } = [];
 
+        [JsonInclude]
+        public byte[] MediaKey { get; set; } = [];
+
         [JsonIgnore]
         public bool IsValid {
             get {
                 return FileKey.Length == 32 && FileIV.Length == 16
-                    && PublicPasswordKey.Length == 32 && PublicPasswordOffset.Length == 32;
+                    && PublicPasswordKey.Length == 32 && PublicPasswordOffset.Length == 32 && MediaKey.Length == 32;
             }
         }
 

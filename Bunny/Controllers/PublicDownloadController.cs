@@ -1,9 +1,8 @@
 ﻿using BunnySrv.Extensions;
-using BunnySrv.Factories;
 using BunnySrv.Models;
 using BunnySrv.Utility;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Cryptography;
 
 namespace BunnySrv.Controllers {
     [ApiController]
@@ -12,106 +11,48 @@ namespace BunnySrv.Controllers {
         private readonly ILogger<PublicDownloadController> _Logger = logger;
         private readonly SecureSessionController _SessionController = sessionController;
 
-        private const int BlockSize = 16; // AES block size in bytes
-        private const int SkipBufferSize = 400000; // 4Mb
-
         [HttpGet("preview/id/{id}")]
-        public async Task<IActionResult> GetPreviewById(string id) {
-            try {
-                if(!TryGetAccessDescriptor(id, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
-                    || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
-                    return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
-                }
-                return await GetPreview(accessDescriptor.FileName);
-            } catch(Exception ex) {
-                _Logger.LogError(ex, "Unable to serve preview of file '{id}'", id);
-                return StatusCode(StatusCodes.Status500InternalServerError);
-            }
+        public IActionResult GetPreviewById(string id) {
+            return GetPreview(id, isAccessId: true);
         }
 
         [HttpGet("preview/{fileName}")]
-        public async Task<IActionResult> GetPreview(string fileName) {
+        public IActionResult GetPreview(string fileName) {
+            return GetPreview(fileName, isAccessId: false);
+        }
+
+        private IActionResult GetPreview(string searchText, bool isAccessId) {
             try {
-                if(!TryGetAccessDescriptor(fileName, isAccessId: false, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
-                    || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
-                    return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
+                if(!TryGetAccessDescriptor(searchText, isAccessId, out BunnyAccessDescriptor? accessDescriptor, out BunnyFile? file, out ActionResult? errorResult)) {
+                    return errorResult;
+                }
+
+                // The real name must not unlock a link whose name is hidden; only the random id does
+                if(!isAccessId && !accessDescriptor.ServeFileName) {
+                    return BadRequest(new { Reason = "File not found" });
                 }
 
                 if(accessDescriptor.IsPasswordProtected) {
                     return BadRequest(new { Reason = "Requested file is password protected" });
                 }
 
-                string mimeType = MimeMapper.GetMimeType(Path.GetExtension(fileName) ?? string.Empty);
+                string mimeType = MimeMapper.GetMimeType(Path.GetExtension(file.FileName) ?? string.Empty);
                 if(!accessDescriptor.ServeMediaMimeType || (!mimeType.StartsWith("image") && !mimeType.StartsWith("video"))) {
                     return BadRequest(new { Reason = "Requested file does not support previewing" });
                 }
 
-                using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath);
-
-                using Aes aes = AesFactory.CreateFileAes();
-
-                using ICryptoTransform decryptor = aes.CreateDecryptor();
-                using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
-
-                int totalLength = (int)accessDescriptor.File.FileSize;
-
-                if(Request.Headers.TryGetValue("Range", out var value) && mimeType.StartsWith("video")) {
-                    string rangeHeader = value.ToString();
-                    string[] range = rangeHeader.Replace("bytes=", "").Split('-');
-
-                    int start = string.IsNullOrEmpty(range[0]) ? 0 : Convert.ToInt32(range[0]);
-                    int end = string.IsNullOrEmpty(range[1]) ? totalLength - 1 : Convert.ToInt32(range[1]);
-
-                    if(start >= totalLength || end >= totalLength) {
-                        return StatusCode(StatusCodes.Status416RequestedRangeNotSatisfiable);
-                    }
-
-                    int alignedStart = start / BlockSize * BlockSize;
-                    int contentLength = end - start + 1;
-
-                    baseReadStream.Seek(alignedStart, SeekOrigin.Begin);
-
-                    int skipBytes = start - alignedStart;
-                    if(skipBytes > 0) {
-                        int iterations = (int)Math.Ceiling((double)skipBytes / SkipBufferSize);
-                        for(int i = 0; i < iterations; i++) {
-                            byte[] skipBuffer = new byte[SkipBufferSize];
-                            int bytesRead = await readStream.ReadAsync(skipBuffer.AsMemory(0, SkipBufferSize));
-                            if(bytesRead == 0) {
-                                break;
-                            }
-                        }
-                    }
-
-                    Response.StatusCode = StatusCodes.Status206PartialContent;
-                    Response.ContentType = mimeType;
-                    Response.Headers.TryAdd("Content-Length", totalLength.ToString());
-                    Response.Headers.Append("Content-Range", $"bytes {start}-{end}/{totalLength}");
-                    Response.Headers.Append("Accept-Ranges", "bytes");
-
-                    await readStream.CopyToAsync(Response.Body, contentLength);
-                } else {
-                    Response.StatusCode = StatusCodes.Status200OK;
-                    Response.ContentType = mimeType;
-                    Response.Headers.TryAdd("Content-Length", accessDescriptor.File.FileSize.ToString());
-                    Response.Headers.Append("Accept-Ranges", "bytes");
-
-                    await readStream.CopyToAsync(Response.Body);
-                }
-
-                return new EmptyResult();
+                return MediaResponse.Serve(Response, file, mimeType, downloadName: null, headerFileName: null, _Logger);
             } catch(Exception ex) {
-                _Logger.LogError(ex, "Unable to serve preview of file '{fileName}'", fileName);
+                _Logger.LogError(ex, "Unable to serve preview of file '{searchText}'", searchText);
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }
 
         [HttpGet("download")]
-        public async Task<ActionResult> GetDownload([FromQuery(Name = "id")] string accessId) {
+        public IActionResult GetDownload([FromQuery(Name = "id")] string accessId) {
             try {
-                if(!TryGetAccessDescriptor(accessId, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
-                    || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
-                    return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
+                if(!TryGetAccessDescriptor(accessId, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out BunnyFile? file, out ActionResult? errorResult)) {
+                    return errorResult;
                 }
 
                 if(accessDescriptor.IsPasswordProtected) {
@@ -120,24 +61,8 @@ namespace BunnySrv.Controllers {
 
                 _Logger.Log(LogLevel.Information, "'{ipAddress}' is downloading {fileName} from public link", Request.GetIpAddress() ?? "N/A", accessDescriptor.FileName);
 
-                using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
-
-                using Aes aes = AesFactory.CreateFileAes();
-
-                using ICryptoTransform decryptor = aes.CreateDecryptor();
-                using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
-
-                Response.StatusCode = StatusCodes.Status200OK;
-                Response.ContentType = "application/octet-stream";
-                Response.Headers.TryAdd("Content-Length", accessDescriptor.File.FileSize.ToString());
-                Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={accessDescriptor.FileName}");
-                Response.Headers.TryAdd("File-Size", accessDescriptor.File!.FileSize.ToString());
-                Response.Headers.TryAdd("File-Name", accessDescriptor.File!.FileName);
-
-                await readStream.CopyToAsync(Response.Body);
-                await Response.CompleteAsync();
-
-                return new EmptyResult();
+                string downloadName = GetPublicFileName(accessDescriptor);
+                return MediaResponse.Serve(Response, file, "application/octet-stream", downloadName, downloadName, _Logger);
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to download file");
                 return StatusCode(StatusCodes.Status500InternalServerError);
@@ -145,7 +70,7 @@ namespace BunnySrv.Controllers {
         }
 
         [HttpGet("protected/download")]
-        public async Task<ActionResult> GetProtectedDownload([FromQuery(Name = "id")] string accessId) {
+        public IActionResult GetProtectedDownload([FromQuery(Name = "id")] string accessId) {
             try {
                 string? sourceAddress = Request.GetIpAddress();
                 if(string.IsNullOrWhiteSpace(sourceAddress)) {
@@ -162,9 +87,8 @@ namespace BunnySrv.Controllers {
                     return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Invalid session id" });
                 }
 
-                if(!TryGetAccessDescriptor(accessId, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult)
-                    || accessDescriptor == null || accessDescriptor.File == null || string.IsNullOrWhiteSpace(physicalFilePath)) {
-                    return errorResult ?? StatusCode(StatusCodes.Status500InternalServerError);
+                if(!TryGetAccessDescriptor(accessId, isAccessId: true, out BunnyAccessDescriptor? accessDescriptor, out BunnyFile? file, out ActionResult? errorResult)) {
+                    return errorResult;
                 }
 
                 if(session.GetValue().MediaAccessId != accessId) {
@@ -177,37 +101,28 @@ namespace BunnySrv.Controllers {
 
                 _Logger.Log(LogLevel.Information, "'{ipAddress}' is downloading password protected file '{fileName}' from public link", sourceAddress, accessDescriptor.FileName);
 
-                using FileStream baseReadStream = System.IO.File.OpenRead(physicalFilePath!);
-
-                using Aes aes = AesFactory.CreateFileAes();
-
-                using ICryptoTransform decryptor = aes.CreateDecryptor();
-                using CryptoStream readStream = new(baseReadStream, decryptor, CryptoStreamMode.Read);
-
                 Response.Cookies.Delete(AppConfig.CookieSecureDownloadSessionId);
 
-                Response.StatusCode = StatusCodes.Status200OK;
-                Response.ContentType = "application/octet-stream";
-                Response.Headers.TryAdd("Content-Length", accessDescriptor.File.FileSize.ToString());
-                Response.Headers.TryAdd("Content-Disposition", $"attachment; filename={accessDescriptor.FileName}");
-                Response.Headers.TryAdd("File-Size", accessDescriptor.File!.FileSize.ToString());
-                Response.Headers.TryAdd("File-Name", accessDescriptor.File!.FileName);
-
-                await readStream.CopyToAsync(Response.Body);
-                await Response.CompleteAsync();
-
-                return new EmptyResult();
+                string downloadName = GetPublicFileName(accessDescriptor);
+                return MediaResponse.Serve(Response, file, "application/octet-stream", downloadName, downloadName, _Logger);
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to download protected file");
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }
 
-        [ApiExplorerSettings(IgnoreApi = true)]
+        /// <summary>The name a public download is saved as: the real name only if the publisher allowed it.</summary>
+        private static string GetPublicFileName(BunnyAccessDescriptor accessDescriptor) {
+            return accessDescriptor.ServeFileName
+                ? accessDescriptor.FileName
+                : accessDescriptor.AccessId + Path.GetExtension(accessDescriptor.FileName);
+        }
+
         [NonAction]
-        private bool TryGetAccessDescriptor(string searchText, bool isAccessId, out BunnyAccessDescriptor? accessDescriptor, out string? physicalFilePath, out ActionResult? errorResult) {
+        private bool TryGetAccessDescriptor(string searchText, bool isAccessId,
+            [NotNullWhen(true)] out BunnyAccessDescriptor? accessDescriptor, [NotNullWhen(true)] out BunnyFile? file, [NotNullWhen(false)] out ActionResult? errorResult) {
             errorResult = null;
-            physicalFilePath = null;
+            file = null;
 
             BunnyConfig config = BunnyConfig.Load();
             accessDescriptor = isAccessId
@@ -219,7 +134,8 @@ namespace BunnySrv.Controllers {
                 return false;
             }
 
-            if(accessDescriptor.File == null) {
+            file = accessDescriptor.File;
+            if(file == null || !System.IO.File.Exists(file.StoragePath)) {
                 config.DeleteAccessDescriptor(accessDescriptor);
                 config.Save();
 
@@ -232,17 +148,6 @@ namespace BunnySrv.Controllers {
                 config.Save();
 
                 errorResult = BadRequest(new { Reason = "Public file link has expired" });
-                return false;
-            }
-
-            using MediaFileResolver mediaResolver = new();
-            physicalFilePath = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(accessDescriptor.FileName));
-
-            if(!System.IO.File.Exists(physicalFilePath)) {
-                config.DeleteAccessDescriptor(accessDescriptor);
-                config.Save();
-
-                errorResult = BadRequest(new { Reason = "File not found" });
                 return false;
             }
 

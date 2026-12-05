@@ -1,0 +1,58 @@
+@using BunnySrv.Pages.Admin
+@{
+    // Signed-in pages derive from AdminPageModel; login and first-time setup pages do not
+    AdminPageModel? admin = ViewContext.ViewData.Model as AdminPageModel;
+    string domain = admin?.Domain ?? BunnySrv.AppConfig.CurrentDomain;
+    string title = ViewData["Title"] as string ?? "Admin";
+    string active = ViewData["Active"] as string ?? string.Empty;
+
+    (string Key, string Url, string Label)[] links = [
+        ("dashboard", "/admin/dashboard", "Dashboard"),
+        ("accounts", "/admin/accounts", "Accounts"),
+        ("licenses", "/admin/licenses", "Licenses"),
+        ("files", "/admin/files", "Files"),
+        ("logs", "/admin/logs", "Logs")
+    ];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2d2d2d">
+    <title>@domain - @title</title>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="stylesheet" href="/css/admin.css">
+    <script src="/js/admin.js" defer></script>
+</head>
+<body>
+    @if(admin?.WebUser != null) {
+        <header class="topbar">
+            <a class="brand" href="/admin/dashboard">
+                <img src="/images/purple_heart_bunny_255x255.png" alt="">
+                <span>@domain</span>
+            </a>
+            <nav class="nav" aria-label="Admin sections">
+                @foreach(var link in links) {
+                    <a href="@link.Url" class="@(link.Key == active ? "active" : null)" aria-current="@(link.Key == active ? "page" : null)">@link.Label</a>
+                }
+            </nav>
+            <div class="user">
+                <span class="name">@admin.WebUser.Username</span>
+                <button type="button" class="btn btn-ghost" onclick="logout()">Log out</button>
+            </div>
+        </header>
+        <main class="content">
+            @RenderBody()
+        </main>
+    } else {
+        <main class="auth">
+            @RenderBody()
+        </main>
+    }
+</body>
+</html>

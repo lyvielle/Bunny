@@ -1,0 +1,90 @@
+@page "/admin/files"
+@model BunnySrv.Pages.Admin.AdminFilesViewModel
+@using BunnySrv.Utility
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Files";
+    ViewData["Active"] = "files";
+    int problems = Model.Files.Count(x => x.Integrity != MediaResponse.Integrity.Ok);
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Files</h1>
+        <p class="page-subtitle">
+            @Model.Files.Count files, @ByteSizeLib.ByteSize.FromBytes(Model.Files.Sum(x => Math.Max(0, x.File.FileSize))).ToString("0.##")
+            @if(problems > 0) {
+                <span class="badge badge-warning">@problems need attention</span>
+            }
+        </p>
+    </div>
+    <div class="toolbar">
+        <input class="input" type="search" placeholder="Filter" aria-label="Filter files" data-filter="#files">
+    </div>
+</div>
+
+<div class="card table-wrap">
+    <table class="table" id="files">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th class="num">Size</th>
+                <th>Uploaded</th>
+                <th>Public link</th>
+                <th>Storage</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var row in Model.Files) {
+                var file = row.File;
+                string jsName = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(file.FileName);
+                <tr data-row>
+                    <td data-label="Name"><div class="truncate" title="@file.FileName">@file.FileName</div></td>
+                    <td data-label="Size" class="num">@ByteSizeLib.ByteSize.FromBytes(Math.Max(0, file.FileSize)).ToString("0.##")</td>
+                    <td data-label="Uploaded">
+                        <div>@file.UploadTime.ToString("g")</div>
+                        <div class="muted">@file.GetUploaderName()</div>
+                    </td>
+                    <td data-label="Public link">
+                        @if(row.AccessDescriptor != null) {
+                            <a href="/file?id=@row.AccessDescriptor.AccessId" target="_blank" rel="noopener">Open</a>
+                            @if(row.AccessDescriptor.IsPasswordProtected) { <span class="badge">Password</span> }
+                            @if(row.AccessDescriptor.AccessEndTime.HasValue) { <span class="badge" title="Expires">until @row.AccessDescriptor.AccessEndTime.Value.ToString("d")</span> }
+                        } else {
+                            <span class="muted">-</span>
+                        }
+                    </td>
+                    <td data-label="Storage">
+                        @switch(row.Integrity) {
+                            case MediaResponse.Integrity.Ok:
+                                <span class="badge badge-success">OK</span>
+                                break;
+                            case MediaResponse.Integrity.SizeMismatch:
+                                <span class="badge badge-warning" title="The stored data is larger than the recorded size">Size mismatch</span>
+                                break;
+                            case MediaResponse.Integrity.Incomplete:
+                                <span class="badge badge-danger" title="The upload was interrupted; upload the file again">Incomplete</span>
+                                break;
+                            default:
+                                <span class="badge badge-danger" title="No data on disk for this entry">Missing</span>
+                                break;
+                        }
+                        <span class="badge" title="Key version">@(file.KeyVersion == 0 ? "Legacy key" : "Server key")</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            @if(row.AccessDescriptor != null) {
+                                <button type="button" class="btn" onclick="adminAction('/api/admin/files/unpublish', { fileName: '@jsName' }, 'Remove the public link of this file?')">Unpublish</button>
+                            }
+                            <button type="button" class="btn btn-danger" onclick="adminAction('/api/admin/files/delete', { fileName: '@jsName' }, 'Delete this file permanently?')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if(Model.Files.Count == 0) {
+        <div class="empty">No files yet.</div>
+    }
+</div>

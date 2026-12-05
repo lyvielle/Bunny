@@ -41,6 +41,44 @@ namespace BunnySrv.Models {
             }
         }
 
+        /// <summary>
+        /// Looks up a file by a name from a request header: the raw name first, then its percent-decoded form.
+        /// </summary>
+        public BunnyFile? FindFile(string? headerFileName) {
+            if(string.IsNullOrEmpty(headerFileName)) {
+                return null;
+            }
+
+            return GetFile(headerFileName) ?? GetFile(Uri.UnescapeDataString(headerFileName));
+        }
+
+        public BunnyFile[] GetFiles() {
+            lock(_Lock) {
+                return [.. Files];
+            }
+        }
+
+        /// <summary>
+        /// Renames a file in the config only. A legacy file's storage name is pinned first, so nothing moves on disk.
+        /// </summary>
+        public bool RenameFile(BunnyFile file, string newFileName) {
+            lock(_Lock) {
+                if(Files.Any(x => x.FileName == newFileName)) {
+                    return false;
+                }
+
+                file.StorageName ??= Path.GetFileName(file.StoragePath);
+
+                BunnyAccessDescriptor? accessDescriptor = AccessDescriptors.FirstOrDefault(x => x.FileName == file.FileName);
+                if(accessDescriptor != null) {
+                    accessDescriptor.FileName = newFileName;
+                }
+
+                file.FileName = newFileName;
+                return true;
+            }
+        }
+
         public bool DeleteFile(string fileName) {
             lock(_Lock) {
                 BunnyFile? file = Files.FirstOrDefault(x => x.FileName == fileName);

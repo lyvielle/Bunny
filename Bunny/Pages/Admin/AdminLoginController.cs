@@ -43,15 +43,16 @@ namespace BunnySrv.Pages.Admin
                     return BadRequest(new { Reason = "Missing privilege level" });
                 }
 
-                SecureSession<WebUserSession>? previousSession = _SessionController.GetSession<WebUserSession>(x => x.GetValue().Hwid == user.Hwid);
-                if(previousSession != null) {
-                    _SessionController.DestroySession(previousSession);
+                if(user.NeedsRehash && user.TrySetPlainPassword(requestPayload.Password.ToSHA256Hash())) {
+                    userConfig.Save();
                 }
+
+                _SessionController.DestroySessions<WebUserSession>(x => x.Uid == user.UserID);
 
                 WebUserSession webSession = new(user.Hwid, user.UserID, sourceAddress, userAgent);
                 SecureSession<WebUserSession> session = _SessionController.CreateSession(value: webSession, singleResolve: false, TimeSpan.FromMinutes(30));
                 
-                Response.Cookies.Append(AppConfig.CookieWebUserSessionId, session.SessionId);
+                Response.Cookies.Append(AppConfig.CookieWebUserSessionId, session.SessionId, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Strict });
 
                 _Logger.LogInformation("Administrator '{username}' (email: '{email}') logged in from {ipAddress}", user.Username, user.Email, sourceAddress);
 

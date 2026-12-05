@@ -1,4 +1,5 @@
-﻿using BunnySrv.Extensions;
+﻿using Bunny.Shared;
+using BunnySrv.Extensions;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,16 +18,17 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Unable to validate session" });
                 }
 
-                SecureSession session = _SessionController.GetSession<DesktopUserSession>(x => x.GetValue().Uid == userSession.Uid)!;
-                if(!_SessionController.ExtendSession(session.SessionId, TimeSpan.FromMinutes(45))) {
-                    return BadRequest(new { Reason = "Unable to extend session by 45 minutes" });
+                // Sliding window: the client extends every 45 minutes, so the session stays alive as long as the client runs
+                string sessionId = Request.Headers[HeaderNames.AuthToken].ToString();
+                if(!_SessionController.ExtendSession(sessionId, TimeSpan.FromMinutes(60))) {
+                    return BadRequest(new { Reason = "Unable to extend session" });
                 }
 
-                _Logger.LogInformation("Extended user '{username}' session '{sessionId}' by 45 minutes", userSession.User.Username, session.SessionId);
+                _Logger.LogInformation("Extended user '{username}' session to 60 minutes from now", userSession.User.Username);
 
                 return Ok();
             } catch(Exception ex) {
-                _Logger.LogError(ex, "Unable to login user, requesting from {ipAddress}", sourceAddress);
+                _Logger.LogError(ex, "Unable to extend session, requesting from {ipAddress}", sourceAddress);
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }

@@ -19,14 +19,14 @@ namespace BunnySrv.Controllers {
                 }
 
                 BunnyConfig config = BunnyConfig.Load();
-                BunnyFile? file = config.GetFile(fileName);
+                BunnyFile? file = config.FindFile(fileName);
                 if(file == null) {
                     return BadRequest(new { Reason = "File not found" });
                 }
 
                 _Logger.LogInformation("User '{username}' unpublishes file '{fileName}'", authSession.User.Username, file.FileName);
 
-                if(config.DeleteAccessDescriptor(fileName)) {
+                if(config.DeleteAccessDescriptor(file.FileName)) {
                     config.Save();
                 }
 

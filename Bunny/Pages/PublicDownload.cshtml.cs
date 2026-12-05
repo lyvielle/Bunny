@@ -1,7 +1,8 @@
-using BunnySrv.Extensions;
+﻿using BunnySrv.Extensions;
 using BunnySrv.Models;
 using BunnySrv.Utility;
 using ByteSizeLib;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Diagnostics;
 
@@ -33,7 +34,7 @@ namespace BunnySrv.Pages
         public string MimeType { get; set; } = "application/octet-stream";
         public bool IsPasswordProtected { get; set; } = false;
 
-        public void OnGet(string id) {
+        public IActionResult OnGet(string id) {
             Domain = Request.GetDomain();
             Protocol = Request.GetProtocol();
             Id = id;
@@ -49,24 +50,21 @@ namespace BunnySrv.Pages
                 BunnyAccessDescriptor? accessDescriptor = config.GetAccessDescriptorByAccessId(id);
 
                 if(accessDescriptor == null) {
-                    BadRequest(new { Reason = "File not found" });
-                    return;
+                    return BadRequest(new { Reason = "File not found" });
                 }
 
                 if(accessDescriptor.File == null) {
                     config.DeleteAccessDescriptor(accessDescriptor);
                     config.Save();
 
-                    BadRequest(new { Reason = "File not found" });
-                    return;
+                    return BadRequest(new { Reason = "File not found" });
                 }
 
                 if(accessDescriptor.IsExpired) {
                     config.DeleteAccessDescriptor(accessDescriptor);
                     config.Save();
 
-                    BadRequest(new { Reason = "Public file link has expired" });
-                    return;
+                    return BadRequest(new { Reason = "Public file link has expired" });
                 }
 
                 ByteSize fileSize = ByteSize.FromBytes(accessDescriptor.File.FileSize);
@@ -84,11 +82,13 @@ namespace BunnySrv.Pages
                 FileSize = $"{Math.Round(fileSize.LargestWholeNumberDecimalValue, 2)} {fileSize.LargestWholeNumberDecimalSymbol}";
 
                 if(IsPasswordProtected) {
-                    Response.Redirect($"{Protocol}://{Domain}/");
+                    return Redirect("/file/protected/access?id=" + Uri.EscapeDataString(Id));
                 }
+
+                return Page();
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
-                StatusCode(StatusCodes.Status500InternalServerError);
+                return StatusCode(StatusCodes.Status500InternalServerError);
             }
         }
     }

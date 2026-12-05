@@ -43,9 +43,14 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Mismatch between assigned user and requesting user" });
                 }
 
-                BunnyUser? user = BunnyUserConfig.Load().GetUserByEmail(loginContent.Email);
+                BunnyUserConfig userConfig = BunnyUserConfig.Load();
+                BunnyUser? user = userConfig.GetUserByEmail(loginContent.Email);
                 if(user == null) {
                     return BadRequest(new { Reason = "User not found" });
+                }
+
+                if(license.UserId != user.UserID) {
+                    return BadRequest(new { Reason = "License is not assigned to this user" });
                 }
 
                 if(user.Hwid != loginContent.Hwid) {
@@ -56,13 +61,14 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Wrong password" });
                 }
 
-                SecureSession<DesktopUserSession>? session = _SessionController.GetSession<DesktopUserSession>(x => x.GetValue().Hwid == loginContent.Hwid);
-                if(session != null) {
-                    _SessionController.DestroySession(session);
+                if(user.NeedsRehash && user.TrySetPlainPassword(loginContent.Password)) {
+                    userConfig.Save();
                 }
 
+                _SessionController.DestroySessions<DesktopUserSession>(x => x.Hwid == loginContent.Hwid);
+
                 DesktopUserSession userSession = new(license.Id, user.UserID, user.Hwid, sourceAddress);
-                session = _SessionController.CreateSession(value: userSession, singleResolve: false, sessionTime: TimeSpan.FromMinutes(60));
+                SecureSession<DesktopUserSession> session = _SessionController.CreateSession(value: userSession, singleResolve: false, sessionTime: TimeSpan.FromMinutes(60));
 
                 Response.Cookies.Append(AppConfig.CookieUserSessionId, session.SessionId);
 

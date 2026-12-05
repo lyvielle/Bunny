@@ -2,6 +2,7 @@
 using BunnySrv.Factories;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 namespace BunnySrv.Pages.Admin
 {
@@ -29,7 +30,7 @@ namespace BunnySrv.Pages.Admin
                 }
 
                 DateTime? expiryTime = null;
-                if(!string.IsNullOrWhiteSpace(requestPayload.ExpiryDate) && DateTime.TryParse(requestPayload.ExpiryDate, out DateTime expiryTimeParsed)) {
+                if(!string.IsNullOrWhiteSpace(requestPayload.ExpiryDate) && DateTime.TryParse(requestPayload.ExpiryDate, CultureInfo.InvariantCulture, out DateTime expiryTimeParsed)) {
                     expiryTime = expiryTimeParsed;
                 }
 
@@ -47,7 +48,7 @@ namespace BunnySrv.Pages.Admin
 
         [HttpPost]
         [Route("unassign")]
-        public IActionResult OnPostUnassign([FromHeader] UnassignLicensePayload requestPayload) {
+        public IActionResult OnPostUnassign([FromForm] UnassignLicensePayload requestPayload) {
             try {
                 if(!Request.ValidateWebAuthorizationToken(_SessionController, out WebUserSession webUserSession) || webUserSession.User.PrivilegeLevel != PrivilegeLevel.Admin) {
                     return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Permission denied" });
@@ -60,7 +61,7 @@ namespace BunnySrv.Pages.Admin
                     return BadRequest(new { Reason = "License not found" });
                 }
 
-                license.UserId = string.Empty;
+                license.UserId = null;
                 license.AssignTime = null;
                 licenseConfig.Save();
 
@@ -96,7 +97,7 @@ namespace BunnySrv.Pages.Admin
 
         [HttpPost]
         [Route("delete")]
-        public IActionResult OnPostDelete([FromHeader] DeleteLicensePayload requestPayload) {
+        public IActionResult OnPostDelete([FromForm] DeleteLicensePayload requestPayload) {
             try {
                 if(!Request.ValidateWebAuthorizationToken(_SessionController, out WebUserSession webUserSession) || webUserSession.User.PrivilegeLevel != PrivilegeLevel.Admin) {
                     return StatusCode(StatusCodes.Status403Forbidden, new { Reason = "Permission denied" });

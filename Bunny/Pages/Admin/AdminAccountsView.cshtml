@@ -1,0 +1,81 @@
+@page "/admin/accounts"
+@model BunnySrv.Pages.Admin.AdminAccountsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Accounts";
+    ViewData["Active"] = "accounts";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Accounts</h1>
+        <p class="page-subtitle">@Model.Accounts.Count accounts, @Model.Accounts.Count(x => x.User.Blocked) blocked</p>
+    </div>
+    <div class="toolbar">
+        <input class="input" type="search" placeholder="Filter" aria-label="Filter accounts" data-filter="#accounts">
+    </div>
+</div>
+
+<div class="card table-wrap">
+    <table class="table" id="accounts">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>HWID</th>
+                <th>Registered</th>
+                <th>Licenses</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var account in Model.Accounts) {
+                var user = account.User;
+                bool isSelf = user.UserID == Model.WebUser.UserID;
+                <tr data-row>
+                    <td data-label="User">
+                        <div>@user.Username @if(isSelf) { <span class="badge badge-accent">You</span> }</div>
+                        <div class="muted">@user.Email</div>
+                    </td>
+                    <td data-label="Role">@user.PrivilegeLevel</td>
+                    <td data-label="HWID"><span class="mono" title="@user.Hwid">@(user.Hwid.Length > 12 ? user.Hwid[..12] + "..." : user.Hwid)</span></td>
+                    <td data-label="Registered">@user.RegisterTime.ToString("g")</td>
+                    <td data-label="Licenses">
+                        @if(account.Licenses.Length == 0) {
+                            <span class="muted">None</span>
+                        }
+                        @foreach(var license in account.Licenses) {
+                            <div class="mono" title="@license.Id">
+                                @(license.Id[..8])...
+                                @if(license.IsExpired) { <span class="badge badge-danger">Expired</span> }
+                            </div>
+                        }
+                    </td>
+                    <td data-label="Status">
+                        @if(user.Blocked) {
+                            <span class="badge badge-danger">Blocked</span>
+                        } else {
+                            <span class="badge badge-success">Active</span>
+                        }
+                    </td>
+                    <td>
+                        @if(!isSelf) {
+                            <div class="actions">
+                                @if(user.Blocked) {
+                                    <button type="button" class="btn" onclick="adminAction('/api/admin/users/unblock', { userId: '@user.UserID' })">Unblock</button>
+                                } else {
+                                    <button type="button" class="btn" onclick="adminAction('/api/admin/users/block', { userId: '@user.UserID' }, 'Block this account? Its sessions end immediately.')">Block</button>
+                                }
+                                <button type="button" class="btn btn-danger" onclick="adminAction('/api/admin/users/delete', { userId: '@user.UserID' }, 'Delete this account? Its licenses become free and its email can be used again. Files stay.')">Delete</button>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if(Model.Accounts.Count == 0) {
+        <div class="empty">No accounts yet.</div>
+    }
+</div>

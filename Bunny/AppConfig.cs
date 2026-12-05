@@ -17,6 +17,12 @@ namespace BunnySrv {
             }
         } 
 
+        public static byte[] MediaKey {
+            get {
+                return BunnyKeyConfig.Load().MediaKey;
+            }
+        }
+
         public static byte[] PublicPasswordUserKey {
             get {
                 return BunnyKeyConfig.Load().PublicPasswordKey;
@@ -32,6 +38,7 @@ namespace BunnySrv {
         public const string ConfigBasePath = "./content/cfg/";
         public const string TmpBasePath = "./content/tmp/";
         public const string StaticFileBasePath = "./content/static/";
+        public const string LogBasePath = "./log/";
         public const string WellKnownBasePath = "./wwwroot/.well-known/";
 
         public const string AdminOnceBasePath = "./content/";
@@ -64,7 +71,7 @@ namespace BunnySrv {
         public static string[] TrustedDomains {
             get {
                 if(_TrustedDomains.Length == 0) {
-                    throw new Exception("No trusted domains supploed");
+                    throw new Exception("No trusted domains supplied");
                 }
 
                 return _TrustedDomains;

@@ -1,225 +1,65 @@
-﻿@page "/admin/once/{token}"
+@page "/admin/once/{token}"
 @model BunnySrv.Pages.Admin.AdminInitialRegistrationModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Create admin account";
+}
 
-<!DOCTYPE html>
-<html lang="en">
+<div class="card auth-card">
+    <h1 class="page-title">Create admin account</h1>
+    <p class="page-subtitle" style="text-align:center; margin-bottom:1.5rem">This link works once.</p>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@Model.Domain - Initial Admin Registration</title>
-    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+    <form id="registrationForm">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input class="input" type="text" id="username" name="username" autocomplete="username" required autofocus />
+        </div>
 
-    <meta name="title" content="@Model.Domain - IAR" />
-    <meta name="theme-color" content="#f2dafa">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input class="input" type="email" id="email" name="email" autocomplete="email" required />
+        </div>
 
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input class="input" type="password" id="password" name="password" autocomplete="new-password" required />
+        </div>
 
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="@Model.Protocol://@Model.Domain/" />
-    <meta property="og:title" content="@Model.Domain - IAR" />
-    <meta property="og:site_name" content="@Model.Domain" />
+        <div class="form-group">
+            <label for="hwid">HWID</label>
+            <input class="input mono" type="text" id="hwid" name="hwid" required minlength="64" maxlength="64" />
+        </div>
 
-    <meta property="twitter:url" content="@Model.Protocol://@Model.Domain/" />
-    <meta property="twitter:title" content="@Model.Domain - IAR" />
-    <style>
-        :root {
-            --primary: #1a1a1a;
-            --secondary: #2d2d2d;
-            --accent: #7b5eeb;
-            --text: #f0f0f0;
-            --text-muted: rgba(240, 240, 240, 0.7);
-        }
+        <button type="submit" class="btn btn-primary" id="registerBtn">Create admin account</button>
+        <div class="form-error" id="errorMessage" role="alert"></div>
+    </form>
+</div>
 
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--primary);
-            color: var(--text);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background-image: radial-gradient(var(--secondary) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
+<script>
+    document.getElementById('registrationForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const error = document.getElementById('errorMessage');
+        error.style.display = 'none';
 
-        .registration-container {
-            width: 100%;
-            max-width: 400px;
-            padding: 2rem;
-            background: var(--secondary);
-            border-radius: 12px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-            text-align: center;
-        }
-
-        .registration-container h1 {
-            font-size: 2rem;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(45deg, var(--accent), #9d8af3);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-weight: bold;
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-            text-align: left;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 0.8rem;
-            background: var(--primary);
-            border: 2px solid rgba(240, 240, 240, 0.1);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            box-sizing: border-box;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(123, 94, 235, 0.2);
-        }
-
-        .register-button {
-            width: 100%;
-            padding: 0.8rem;
-            background: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-        }
-
-        .register-button:hover {
-            transform: translateY(-2px);
-        }
-
-        .register-button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            background: var(--secondary);
-        }
-
-        .error-message {
-            color: #ff6b6b;
-            font-size: 0.9rem;
-            margin-top: 1rem;
-            display: none;
-        }
-
-        @@media (max-width: 768px) {
-            .registration-container {
-                padding: 1.5rem;
-            }
-
-            .registration-container h1 {
-                font-size: 1.8rem;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <div class="registration-container">
-        <h1>Initial Admin Registration</h1>
-
-        <form id="registrationForm">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" placeholder="Enter your username" required />
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" placeholder="Enter your email" required />
-            </div>
-
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Enter your password" required />
-            </div>
-
-            <div class="form-group">
-                <label for="hwid">HWID</label>
-                <input type="text" id="hwid" name="hwid" placeholder="Enter your HWID" required />
-            </div>
-
-            <button type="submit" class="register-button" id="registerBtn">
-                Register Admin Account
-            </button>
-
-            <div class="error-message" id="errorMessage">
-                Registration failed. Please try again.
-            </div>
-        </form>
-    </div>
-
-    <script>
-        $(document).ready(function () {
-            const registrationForm = $('#registrationForm');
-            const errorMessage = $('#errorMessage');
-
-            registrationForm.on('submit', function (e) {
-                e.preventDefault(); // Prevent default form submission
-
-                // Clear previous error messages
-                errorMessage.hide();
-
-                // Get form values
-                const username = $('#username').val();
-                const email = $('#email').val();
-                const password = $('#password').val();
-                const hwid = $('#hwid').val();
-
-                // Send POST request to register the admin
-                $.ajax({
-                    url: '/api/admin/once',
-                    method: 'POST',
-                    headers: {
-                        'Admin-Once-Token': '@Model.Token'
-                    },
-                    data: {
-                        username: username,
-                        email: email,
-                        password: password,
-                        hwid: hwid
-                    },
-                    success: function () {
-                        alert('Admin account successfully created.');
-                        // Redirect to the admin dashboard on success
-                        window.location.href = '/admin/login';
-                    },
-                    error: function (xhr) {
-                        // Show error message
-                        errorMessage.text(xhr.responseJSON?.reason || 'Registration failed. Please try again.').show();
-                    }
-                });
+        try {
+            const response = await fetch('/api/admin/once', {
+                method: 'POST',
+                headers: { 'Admin-Once-Token': '@Model.Token' },
+                body: new URLSearchParams(new FormData(event.target))
             });
-        });
-    </script>
-</body>
 
-</html>
+            if (response.ok) {
+                location.href = '/admin/login';
+                return;
+            }
 
-</html>
+            let reason = 'Registration failed. Please try again.';
+            try { reason = (await response.json()).reason || reason; } catch { }
+            error.textContent = reason;
+        } catch {
+            error.textContent = 'The server cannot be reached.';
+        }
+
+        error.style.display = 'block';
+    });
+</script>

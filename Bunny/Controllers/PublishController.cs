@@ -32,17 +32,12 @@ namespace BunnySrv.Controllers {
 
                 BunnyAccessDescriptor? oldAccessDescriptor = config.GetAccessDescriptorByFileName(publishInfo.FileName);
 
-                if(!BunnyAccessDescriptorFactory.TryCreate(publishInfo, out BunnyAccessDescriptor accessDescriptor, oldAccessDescriptor?.AccessId, oldAccessDescriptor?.PasswordHash)) {
-                    if(accessDescriptor.IsPasswordProtected != publishInfo.IsPasswordProtected) {
-                        return BadRequest(new { Reason = "Password hash is not a SHA-256 hash!" });
-                    } else {
-                        return StatusCode(StatusCodes.Status500InternalServerError);
-                    }
+                if(!BunnyAccessDescriptorFactory.TryCreate(publishInfo, out BunnyAccessDescriptor accessDescriptor, out string failReason, oldAccessDescriptor?.AccessId, oldAccessDescriptor?.PasswordHash)) {
+                    return BadRequest(new { Reason = failReason });
                 }
 
                 if(oldAccessDescriptor != null) {
                     accessDescriptor.AccessStartTime = oldAccessDescriptor.AccessStartTime;
-                    accessDescriptor.AccessId = accessDescriptor.AccessId;
                     config.ReplaceAccessDescriptor(oldAccessDescriptor.FileName, accessDescriptor);
                 } else {
                     config.AddAccessDescriptor(accessDescriptor);

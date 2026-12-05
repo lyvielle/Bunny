@@ -62,6 +62,8 @@ namespace BunnySrv.Models {
             }
         }
 
+        public string BackupPath => ConfigPath + ".bak";
+
         public T LoadConfig() {
             if(_Instance != null) {
                 return _Instance;
@@ -69,34 +71,37 @@ namespace BunnySrv.Models {
 
             MediaFileResolver.EnsurePathExists(ConfigBasePath);
 
-            if(File.Exists(ConfigPath)) {
-                string cfgJson;
-                if(IsEncrypted) {
-                    byte[] cfgBytes = File.ReadAllBytes(ConfigPath);
-                    try {
-                        using Aes aes = AesFactory.Create(EncryptionKey, EncryptionIV);
-
-                        cfgBytes = aes.DecryptCbc(cfgBytes, aes.IV);
-                        cfgJson = Encoding.UTF8.GetString(cfgBytes);
-                    } catch(Exception) {
-                        try {
-                            cfgJson = File.ReadAllText(ConfigPath);
-                            JsonDocument.Parse(cfgJson);
-                        } catch(Exception) {
-                            return _Instance ??= new T();
-                        }
-                    }
-                } else {
-                    cfgJson = File.ReadAllText(ConfigPath);
-                }
-
-                _Instance = JsonSerializer.Deserialize<T>(cfgJson) ?? new T();
-                _Instance.TryCleanConfig();
-
-                return _Instance;
-            } else {
-                return _Instance ??= new T();
+            if(!File.Exists(ConfigPath) && !File.Exists(BackupPath)) {
+                return _Instance = new T();
             }
+
+            // Never fall back to an empty config when a file exists: the next save would wipe all data
+            foreach(string path in new[] { ConfigPath, BackupPath }.Where(File.Exists)) {
+                try {
+                    _Instance = JsonSerializer.Deserialize<T>(ReadConfigJson(path)) ?? throw new InvalidDataException("Config is null");
+                    _Instance.TryCleanConfig();
+
+                    return _Instance;
+                } catch(Exception) { }
+            }
+
+            throw new InvalidDataException($"Config '{ConfigPath}' and its backup cannot be read. Restore one of them before starting the server.");
+        }
+
+        private string ReadConfigJson(string path) {
+            if(IsEncrypted) {
+                try {
+                    using Aes aes = AesFactory.Create(EncryptionKey, EncryptionIV);
+                    return Encoding.UTF8.GetString(aes.DecryptCbc(File.ReadAllBytes(path), aes.IV));
+                } catch(CryptographicException) {
+                    // Configs written before encryption was enabled are plain JSON
+                }
+            }
+
+            string json = File.ReadAllText(path);
+            JsonDocument.Parse(json).Dispose();
+
+            return json;
         }
 
         public void SaveConfig() {
@@ -107,18 +112,25 @@ namespace BunnySrv.Models {
             _Instance.TryCleanConfig();
 
             MediaFileResolver.EnsurePathExists(ConfigBasePath);
-            string cfgJson = JsonSerializer.Serialize(_Instance);
+            byte[] cfgBytes = JsonSerializer.SerializeToUtf8Bytes(_Instance);
 
             if(IsEncrypted) {
                 using Aes aes = AesFactory.Create(EncryptionKey, EncryptionIV);
-
-                byte[] cfgBytes = Encoding.UTF8.GetBytes(cfgJson);
                 cfgBytes = aes.EncryptCbc(cfgBytes);
-
-                File.WriteAllBytes(ConfigPath, cfgBytes);
-            } else {
-                File.WriteAllText(ConfigPath, cfgJson);
             }
+
+            // Write next to the config and swap it in, so a crash or full disk never leaves a truncated config
+            string tmpPath = ConfigPath + ".tmp";
+            using(FileStream stream = new(tmpPath, FileMode.Create, FileAccess.Write, FileShare.None)) {
+                stream.Write(cfgBytes);
+                stream.Flush(flushToDisk: true);
+            }
+
+            if(File.Exists(ConfigPath)) {
+                File.Copy(ConfigPath, BackupPath, overwrite: true);
+            }
+
+            File.Move(tmpPath, ConfigPath, overwrite: true);
         }
     }
 }

@@ -11,7 +11,7 @@ namespace BunnySrv.Pages.Admin
     [Route("api/admin/once")]
     public class AdminInitialRegistrationController(ILogger<AdminInitialRegistrationController> logger) : ControllerBase {
         private readonly ILogger<AdminInitialRegistrationController> _Logger = logger;
-        private readonly object _Lock = new();
+        private static readonly object _Lock = new();
 
         public record class OnceRegisterPayload(string Username, string Email, string Password, string Hwid);
 

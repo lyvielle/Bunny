@@ -1,11 +1,12 @@
 ﻿using Bunny.Shared.Extensions;
 using System.Diagnostics;
+using System.Security.Cryptography;
 
 namespace BunnySrv.Models {
     public class SecureSession {
         protected readonly object _Lock = new();
 
-        public DateTime CreateTime { get; } = DateTime.Now;
+        public DateTime CreateTime { get; } = DateTime.UtcNow;
         public TimeSpan AliveTime { get; set; } = TimeSpan.FromMinutes(30);
 
         public required string SessionId { get; set; }
@@ -14,7 +15,7 @@ namespace BunnySrv.Models {
 
         public bool IsExpired {
             get {
-                return AliveTime != Timeout.InfiniteTimeSpan && DateTime.Now - CreateTime > AliveTime;
+                return AliveTime != Timeout.InfiniteTimeSpan && DateTime.UtcNow - CreateTime > AliveTime;
             }
         }
 
@@ -128,15 +129,28 @@ namespace BunnySrv.Models {
             }
         }
 
-        public bool ExtendSession(string sessionId, TimeSpan extendTime) {
+        /// <summary>
+        /// Keeps a session alive for at least <paramref name="aliveTime"/> from now. Never shortens it.
+        /// </summary>
+        public bool ExtendSession(string sessionId, TimeSpan aliveTime) {
             lock(_Lock) {
                 SecureSession? session = _Sessions.FirstOrDefault(x => x.SessionId == sessionId);
-                if(session == null) {
-                    return false;
+                if(session == null || session.IsExpired || session.AliveTime == Timeout.InfiniteTimeSpan) {
+                    return session != null && !session.IsExpired;
                 }
 
-                session.AliveTime += extendTime;
+                TimeSpan newAliveTime = DateTime.UtcNow - session.CreateTime + aliveTime;
+                if(newAliveTime > session.AliveTime) {
+                    session.AliveTime = newAliveTime;
+                }
+
                 return true;
+            }
+        }
+
+        public int DestroySessions<T>(Predicate<T> selector) {
+            lock(_Lock) {
+                return _Sessions.RemoveAll(x => x is SecureSession<T> session && selector(session.GetValue()));
             }
         }
 
@@ -159,7 +173,7 @@ namespace BunnySrv.Models {
 
         public SecureSession<T>? GetSession<T>(string sessionId) {
             lock(_Lock) {
-                SecureSession<T>? session = (SecureSession<T>?)_Sessions.FirstOrDefault(x => x.SessionId == sessionId);
+                SecureSession<T>? session = _Sessions.OfType<SecureSession<T>>().FirstOrDefault(x => x.SessionId == sessionId);
                 if(session != null) {
                     if(session.SingleResolve || session.IsExpired) {
                         _Sessions.Remove(session);
@@ -236,10 +250,7 @@ namespace BunnySrv.Models {
         }
 
         protected static string GenerateSessionId() {
-            byte[] idBytes = new byte[32];
-            Random.Shared.NextBytes(idBytes);
-
-            return idBytes.ByteArrayToString();
+            return RandomNumberGenerator.GetBytes(32).ByteArrayToString();
         }
 
         public void Dispose() {

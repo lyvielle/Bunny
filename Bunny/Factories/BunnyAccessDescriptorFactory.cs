@@ -7,17 +7,16 @@ using System.Security.Cryptography;
 namespace BunnySrv.Factories
 {
     public static class BunnyAccessDescriptorFactory {
-        public static bool TryCreate(PublishInfoContent publishInfo, out BunnyAccessDescriptor accessDescriptor, string? inheritId = null, string? inheritHash = null) {
+        public static bool TryCreate(PublishInfoContent publishInfo, out BunnyAccessDescriptor accessDescriptor, out string failReason, string? inheritId = null, string? inheritHash = null) {
+            failReason = string.Empty;
             try {
                 string? accessId = inheritId;
                 if(string.IsNullOrEmpty(accessId)) {
-                    byte[] buffer = SHA256.HashData(Guid.NewGuid().ToByteArray())[..16];
-                    accessId = buffer.ByteArrayToString();
+                    accessId = RandomNumberGenerator.GetBytes(16).ByteArrayToString();
 
                     BunnyConfig config = BunnyConfig.Load();
                     while(config.GetAccessDescriptorByAccessId(accessId) != null) {
-                        buffer = SHA256.HashData(Guid.NewGuid().ToByteArray())[..16];
-                        accessId = buffer.ByteArrayToString();
+                        accessId = RandomNumberGenerator.GetBytes(16).ByteArrayToString();
                     }
                 }
 
@@ -36,10 +35,12 @@ namespace BunnySrv.Factories
                             accessDescriptor.IsPasswordProtected = true;
                             accessDescriptor.PasswordHash = inheritHash;
                         } else {
+                            failReason = "A password is required to protect the file";
                             return false;
                         }
-                    } else {
-                        return accessDescriptor.TrySetPasswordHash(publishInfo.PasswordHash);
+                    } else if(!accessDescriptor.TrySetPasswordHash(publishInfo.PasswordHash)) {
+                        failReason = "Password hash is not a SHA-256 hash!";
+                        return false;
                     }
                 }
 
@@ -47,6 +48,7 @@ namespace BunnySrv.Factories
             } catch(Exception ex) {
                 Debug.WriteLine(ex);
                 accessDescriptor = null!;
+                failReason = "Unable to create the public link";
                 return false;
             }
         }

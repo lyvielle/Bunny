@@ -7,8 +7,21 @@ namespace Bunny.Shared.Requests {
     public class PublishInfoContent {
         [JsonInclude, JsonPropertyName("fileName")]
         public string FileName { get; set; } = string.Empty;
+        /// <summary>
+        /// The end of public access. Sent as "accessStartTime" for compatibility with released clients;
+        /// "accessEndTime" is accepted too.
+        /// </summary>
         [JsonInclude, JsonPropertyName("accessStartTime")]
         public DateTime? AccessEndTime { get; set; } = null;
+        [JsonInclude, JsonPropertyName("accessEndTime"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public DateTime? AccessEndTimeAlias {
+            get => null;
+            set {
+                if(value.HasValue) {
+                    AccessEndTime = value;
+                }
+            }
+        }
         [JsonInclude, JsonPropertyName("serveMimeType")]
         public bool ServeMimeType { get; set; } = false;
         [JsonInclude, JsonPropertyName("serveFileName")]

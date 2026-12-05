@@ -1,9 +1,8 @@
-﻿using Bunny.Shared;
+using Bunny.Shared;
 using Bunny.Shared.Requests;
 using BunnySrv.Extensions;
 using BunnySrv.Factories;
 using BunnySrv.Models;
-using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
@@ -23,7 +22,9 @@ namespace BunnySrv.Controllers {
 
                 requestContent = JsonSerializer.Deserialize<FileRenameRequestContent>(Request.Headers[HeaderNames.ContentNames.RenameContent][0]!)!;
 
-                MediaFileResolver mediaResolver = new();
+                if(!BunnyFile.ValidateFileName(requestContent.FileNameNew, out string nameError)) {
+                    return BadRequest(new { Reason = nameError });
+                }
 
                 BunnyConfig config = BunnyConfig.Load();
                 BunnyFile? file = config.GetFile(requestContent.FileNameOld);
@@ -31,12 +32,9 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "Invalid file name provided" });
                 }
 
-                string pathOld = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameOld));
-                string pathNew = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(requestContent.FileNameNew));
-
                 _Logger.LogInformation("User '{username}' renames file '{fileNameOld}' to '{fileNameNew}'", authSession.User.Username, requestContent.FileNameOld, requestContent.FileNameNew);
 
-                if(!System.IO.File.Exists(pathOld)) {
+                if(!System.IO.File.Exists(file.StoragePath)) {
                     config.DeleteFile(requestContent.FileNameOld);
                     config.DeleteAccessDescriptor(requestContent.FileNameOld);
                     config.Save();
@@ -44,22 +42,13 @@ namespace BunnySrv.Controllers {
                     return BadRequest(new { Reason = "File not found" });
                 }
 
-                if(System.IO.File.Exists(pathNew)) {
+                if(!config.RenameFile(file, requestContent.FileNameNew)) {
                     return BadRequest(new { Reason = $"A file with the name '{requestContent.FileNameNew}' already exists" });
-                }
-
-                System.IO.File.Move(pathOld, pathNew);
-
-                file.FileName = requestContent.FileNameNew;
-
-                BunnyAccessDescriptor? accessDescriptor = config.GetAccessDescriptorByFileName(requestContent.FileNameOld);
-                if(accessDescriptor != null) {
-                    accessDescriptor.FileName = requestContent.FileNameNew;
                 }
 
                 config.Save();
 
-                return Ok(MediaDescriptorFactory.Create(file, accessDescriptor));
+                return Ok(MediaDescriptorFactory.Create(file, config.GetAccessDescriptorByFileName(file.FileName)));
             } catch(Exception ex) {
                 _Logger.LogError(ex, "Unable to rename file");
                 return StatusCode(StatusCodes.Status500InternalServerError);

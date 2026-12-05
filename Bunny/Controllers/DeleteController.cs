@@ -1,7 +1,6 @@
-﻿using Bunny.Shared;
+using Bunny.Shared;
 using BunnySrv.Extensions;
 using BunnySrv.Models;
-using BunnySrv.Utility;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BunnySrv.Controllers {
@@ -18,27 +17,31 @@ namespace BunnySrv.Controllers {
                     return StatusCode(StatusCodes.Status403Forbidden);
                 }
 
-                using MediaFileResolver mediaResolver = new();
-                string filePath = Path.Combine(AppConfig.MediaBasePath, mediaResolver.GetEncryptedFileName(fileName));
-
-                if(!System.IO.File.Exists(filePath)) {
+                BunnyConfig config = BunnyConfig.Load();
+                BunnyFile? file = config.FindFile(fileName);
+                if(file == null || !System.IO.File.Exists(file.StoragePath)) {
                     return BadRequest();
                 }
 
-                _Logger.LogInformation("User '{username}' deleting file '{fileName}' from '{ipAddress}'", authSession.User.Username, fileName, authSession.SourceAddress);
+                _Logger.LogInformation("User '{username}' deleting file '{fileName}' from '{ipAddress}'", authSession.User.Username, file.FileName, authSession.SourceAddress);
 
-                BunnyConfig config = BunnyConfig.Load();
-                config.DeleteFile(fileName);
-                config.DeleteAccessDescriptor(fileName);
-                config.Save();
-
-                System.IO.File.Delete(filePath);
-
+                DeleteStoredFile(config, file);
                 return Ok();
             } catch(Exception ex) {
-                _Logger.LogError(ex, "Unable to list files");
+                _Logger.LogError(ex, "Unable to delete file");
                 return StatusCode(StatusCodes.Status500InternalServerError);
             }
+        }
+
+        /// <summary>Removes the config entries first, then the data, so the list never shows a file without data.</summary>
+        public static void DeleteStoredFile(BunnyConfig config, BunnyFile file) {
+            string storagePath = file.StoragePath;
+
+            config.DeleteFile(file.FileName);
+            config.DeleteAccessDescriptor(file.FileName);
+            config.Save();
+
+            System.IO.File.Delete(storagePath);
         }
     }
 }

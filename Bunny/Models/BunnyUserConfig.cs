@@ -37,7 +37,7 @@ namespace BunnySrv.Models {
 
         public BunnyUser? GetUserByEmail(string email) {
             lock(_Lock) {
-                return Users.FirstOrDefault(x => x.Email == email);
+                return Users.FirstOrDefault(x => string.Equals(x.Email, email, StringComparison.OrdinalIgnoreCase));
             }
         }
 
@@ -49,7 +49,7 @@ namespace BunnySrv.Models {
 
         public void AddUser(BunnyUser user) {
             lock(_Lock) {
-                if(!Users.TryAdd(user, failCondition: x => x.Email == user.Email || x.UserID == user.UserID)) {
+                if(!Users.TryAdd(user, failCondition: x => string.Equals(x.Email, user.Email, StringComparison.OrdinalIgnoreCase) || x.UserID == user.UserID)) {
                     throw new Exception($"User '{user.Email}' already exists in the configuration!");
                 }
             }

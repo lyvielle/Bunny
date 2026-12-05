@@ -1,5 +1,7 @@
 ﻿using Bunny.Shared;
 using BunnySrv.Models;
+using System.Net;
+using System.Net.Sockets;
 using System.Text.Json;
 
 namespace BunnySrv.Extensions {
@@ -33,30 +35,51 @@ namespace BunnySrv.Extensions {
             return "http";
         }
 
+        /// <summary>
+        /// Client address. Forwarding headers are only honored when the direct peer is a local proxy
+        /// (loopback or private network, e.g. nginx or the docker gateway), otherwise anyone could fake them.
+        /// </summary>
         public static string? GetIpAddress(this HttpRequest request) {
-            string ipAddress = string.Empty;
-            if(request.Headers.TryGetValue("X-Real-IP", out var values) && values.Count > 0) {
-                ipAddress = values[0] ?? string.Empty;
-            }
-
-            if(!string.IsNullOrEmpty(ipAddress)) {
-                return ipAddress;
-            }
-
-            if(request.Headers.TryGetValue("X-Forwarded-For", out values) && values.Count > 0) {
-                ipAddress = values[0] ?? string.Empty;
-            }
-
-            if(!string.IsNullOrEmpty(ipAddress)) {
-                string[] parts = ipAddress.Split(',');
-                if(parts.Length > 0) {
-                    ipAddress = parts[0];
+            IPAddress? remoteAddress = request.HttpContext.Connection.RemoteIpAddress;
+            if(remoteAddress == null || IsTrustedProxy(remoteAddress)) {
+                string? realIp = request.Headers["X-Real-IP"].FirstOrDefault();
+                if(!string.IsNullOrWhiteSpace(realIp)) {
+                    return realIp.Trim();
                 }
 
-                return ipAddress;
+                string? forwardedFor = request.Headers["X-Forwarded-For"].FirstOrDefault();
+                if(!string.IsNullOrWhiteSpace(forwardedFor)) {
+                    return forwardedFor.Split(',')[0].Trim();
+                }
             }
 
-            return request?.HttpContext?.Connection?.RemoteIpAddress?.ToString();
+            return remoteAddress?.ToString();
+        }
+
+        public static bool IsTrustedProxy(IPAddress address) {
+            if(address.IsIPv4MappedToIPv6) {
+                address = address.MapToIPv4();
+            }
+
+            if(IPAddress.IsLoopback(address)) {
+                return true;
+            }
+
+            if(address.AddressFamily == AddressFamily.InterNetwork) {
+                byte[] b = address.GetAddressBytes();
+                return b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168);
+            }
+
+            return address.IsIPv6UniqueLocal || address.IsIPv6LinkLocal;
+        }
+
+        /// <summary>
+        /// Adds the File-Size and File-Name headers. Non-ASCII names are percent-encoded, since raw
+        /// non-ASCII header values make Kestrel throw.
+        /// </summary>
+        public static void AddFileHeaders(this HttpResponse response, string fileName, long fileSize) {
+            response.Headers[HeaderNames.FileSize] = fileSize.ToString();
+            response.Headers[HeaderNames.FileName] = fileName.All(c => c >= 0x20 && c < 0x7F) ? fileName : Uri.EscapeDataString(fileName);
         }
 
         public static T GetHeaderJsonContent<T>(this HttpRequest request, string headerName) {
@@ -97,6 +120,12 @@ namespace BunnySrv.Extensions {
             } catch(Exception) { }
 
             return false;
+        }
+
+        public static bool IsAdmin(this HttpRequest request, SecureSessionController sessionController, out WebUserSession userSession) {
+            return request.ValidateWebAuthorizationToken(sessionController, out userSession)
+                && userSession.User?.PrivilegeLevel == PrivilegeLevel.Admin
+                && !userSession.User.Blocked;
         }
 
         public static bool ValidateWebAuthorizationToken(this HttpRequest request, SecureSessionController sessionController, out WebUserSession userSession) {

@@ -1,29 +1,30 @@
-using BunnySrv.Extensions;
 using BunnySrv.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace BunnySrv.Pages.Admin
-{
-    public class AdminDashboardModel(SecureSessionController sessionController) : PageModel {
-        private readonly SecureSessionController _SessionController = sessionController;
-
-        public string Domain { get; protected set; } = AppConfig.CurrentDomain;
-        public string Protocol { get; set; } = string.Empty;
-
-        public BunnyUser WebUser { get; set; } = null!;
+namespace BunnySrv.Pages.Admin {
+    public class AdminDashboardModel(SecureSessionController sessionController) : AdminPageModel(sessionController) {
+        public int UserCount { get; set; }
+        public int LicenseCount { get; set; }
+        public int AssignedLicenseCount { get; set; }
+        public int FileCount { get; set; }
+        public long TotalFileSize { get; set; }
+        public int PublishedCount { get; set; }
 
         public IActionResult OnGet() {
-            Domain = Request.GetDomain();
-            Protocol = Request.GetProtocol();
-
-            if(!Request.ValidateWebAuthorizationToken(_SessionController, out WebUserSession webUserSession)) {
-                return Redirect("/admin/login");
+            if(Authorize() is IActionResult denied) {
+                return denied;
             }
 
-            if((WebUser = webUserSession.User) == null || webUserSession.User.PrivilegeLevel != PrivilegeLevel.Admin) {
-                return Redirect("/admin/login");
-            }
+            BunnyConfig config = BunnyConfig.Load();
+            BunnyFile[] files = config.GetFiles();
+            List<BunnyLicense> licenses = BunnyLicenseConfig.Load().Licenses;
+
+            UserCount = BunnyUserConfig.Load().Users.Count;
+            LicenseCount = licenses.Count;
+            AssignedLicenseCount = licenses.Count(x => x.IsAssigned);
+            FileCount = files.Length;
+            TotalFileSize = files.Sum(x => Math.Max(0, x.FileSize));
+            PublishedCount = config.AccessDescriptors.Count;
 
             return Page();
         }

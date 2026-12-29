@@ -2,6 +2,10 @@
 
 A private, fully-encrypted cloud storage and file-sharing service with a dedicated desktop client for secure file management.
 
+> [!WARNING]
+> **Bunny is being superseded by [WebBunny](https://webbunny.app).** </br>
+> This repository is no longer actively maintained
+
 ## Overview
 
 Bunny is a self-hosted encrypted cloud storage solution built with ASP.NET Core, featuring end-to-end encryption for complete file anonymity. Files are encrypted down to their names, ensuring maximum privacy. The system includes both a web server component and a WPF desktop client for seamless file access and management.

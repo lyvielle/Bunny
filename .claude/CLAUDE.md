@@ -17,7 +17,7 @@ Read this first. It replaces re-reading the code. Keep it current when the code 
 - `Bunny.Client/` = WPF desktop client, `Bunny.csproj`, net8.0-windows (cannot build on this Linux box). InnoSetup script `BunnySetup.iss`, installers in `Output/` (tracked in git).
 - `Bunny.Shared/` = DTOs shared by both: `HeaderNames`, `Requests/*Content`, `Responses/*`, `MediaDescriptor`, hex/byte extensions.
 - `Bunny.Tests/` = xUnit tests for the media stream, config loader and model logic.
-- Root: `README.md` (feature overview), screenshots. `Bunny.zip` (364 MB, untracked, a repo snapshot): leave it alone. `Bunny/bunnysrv.tar` is tracked even though `.gitignore` lists it.
+- Root: `README.md` (user-facing: features, screenshots, self-hosting steps; keep it non-technical, no AI remarks, never show the `/` home page, it is replaced live and will be removed). Images in `docs/images/`. `Bunny.zip` (364 MB, untracked, a repo snapshot): leave it alone. `Bunny/bunnysrv.tar` is tracked even though `.gitignore` lists it.
 
 Build server: `dotnet build Bunny/BunnySrv.csproj` (about 5 s, 0 warnings at baseline).
 
@@ -59,3 +59,9 @@ Admin (Razor Pages under `Pages/Admin`, their API controllers live next to them)
 - Media encryption is CBC without authentication.
 - Behind Cloudflare, `X-Real-IP` is a Cloudflare edge IP unless nginx gets `real_ip` config.
 - ASP.NET data protection keys live in the container (antiforgery only), they reset on recreate.
+
+## README screenshots (scripts in `.claude/screenshots/`, local only, not committed)
+- Admin and share-page shots come from a local dummy server: `dotnet publish Bunny/BunnySrv.csproj -c Release -o <dir>`, run it there with `ASPNETCORE_URLS=http://127.0.0.1:5077 Domains__CurrentDomain=files.example.com Domains__TrustedDomains__0=files.example.com`, then `seed.py` (one-time admin, 5 users, licenses, 10 uploads, 4 links, X-Real-IP from documentation ranges). Headless Playwright, viewport 1280 wide, send `X-Real-IP: 10.8.0.2` (admin session IP). Public pages load previews from `CurrentDomain`, so route `files.example.com` to the local port. Playwright's Chromium cannot play H.264.
+- Windows client shots are the owner's old photos in `~/Pictures/Photos/Bunny`, edited with PIL (`edit.py` + `main/info/publish/menu.py`): Visual Studio debug bar painted out, file names, sizes, paths and the share domain replaced. Text is redrawn in Selawik (Microsoft's open Segoe UI substitute, from its GitHub release) at 4x and downsampled. The client cannot run on this box (WINE fails).
+- Banner: `banner.html` (bunny-banner.jpg + client bunny-icon.png, Selawik), screenshot at 1280x400.
+- Paths in the scripts point at the old scratch dir; adjust before reuse.
